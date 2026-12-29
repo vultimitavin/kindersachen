@@ -53,7 +53,7 @@ input{font:inherit; color:inherit}
   border-top:1px solid var(--linie)}
 .zeile:first-child{border-top:0}
 .zeile:active{background:var(--chip)}
-.kreis.kat{background:var(--chip); font-size:20px; font-weight:400}
+.kreis.kat{background:var(--chip); color:var(--text)}
 .kreis{flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
   font-weight:700; font-size:16px}
 .fa{background:var(--pa); color:var(--paT)} .fb{background:var(--pb); color:var(--pbT)}
@@ -333,6 +333,8 @@ window.onerror = function(text, quelle, zeile){ var l = document.getElementById(
     <div class="awKarte"><div class="legende" id="awSpitze" style="margin:0 0 8px"></div><div class="awRoll" id="awVerlauf"></div><div class="legende" id="awFarben"></div><div id="awDetail"></div></div>
     <div class="awTitel">Größen</div>
     <div class="awKarte"><div class="awRoll" id="awGroessen"></div><div class="legende">Je kräftiger, desto mehr Geld für Kleidung in dieser Größe. Der Strich ist heute.</div></div>
+    <div class="awTitel">Schuhgrößen</div>
+    <div class="awKarte"><div class="awRoll" id="awSchuhe"></div><div class="legende">Je kräftiger, desto mehr Geld für Schuhe in dieser Größe. Die Größe liest die App aus dem Text, zum Beispiel „Sandalen Gr. 26“.</div></div>
     <div class="awTitel" id="awProgTitel">Vorschau</div>
     <div class="awHinweis" style="margin-top:0">Kind 1 ist das ältere Kind. Kind 2 trägt Größen bis 92, gekauft ab Juni 2025. Weitergabe heißt: so viel erbt Kind 2 von Kind 1. Budget ist, was eine Größe insgesamt kostet.</div>
     <div class="zwei" id="awProgP"></div>
@@ -616,7 +618,10 @@ $("zu2").onclick = () => $("schleier2").classList.remove("auf");
 $("schleier2").onclick = e => { if (e.target === $("schleier2")) $("schleier2").classList.remove("auf"); };
 
 /* ---------- Auswertung: Rechenregeln ---------- */
-const KSYMBOL = ["👕","👟","🧸","📚","🛏️","🚗","🍼","🏠","🎁","🎓","📦"];   // gleiche Reihenfolge wie KATS
+/* Symbole je Kategorie, gleiche Reihenfolge wie KATS. Quellen: Lucide (ISC) und Tabler Icons (MIT) */
+const KSYMBOL = ["<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>","<path d=\"M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1\"/><path d=\"M14 13l1 -2\"/><path d=\"M8 18v-1a4 4 0 0 0 -4 -4h-1\"/><path d=\"M10 12l1.5 -3\"/>","<path d=\"M3.5 17.5c5.667 4.667 11.333 4.667 17 0\"/><path d=\"M19 18.5l-2 -8.5l1 -2l2 1l1.5 -1.5l-2.5 -4.5c-5.052 .218 -5.99 3.133 -7 6h-6a3 3 0 0 0 -3 3\"/><path d=\"M5 18.5l2 -9.5\"/><path d=\"M8 20l2 -5h4l2 5\"/>","<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","<path d=\"M2 4v16\"/><path d=\"M2 8h18a2 2 0 0 1 2 2v10\"/><path d=\"M2 17h20\"/><path d=\"M6 8v9\"/>","<path d=\"M6 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M16 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M2 5h2.5l1.632 4.897a6 6 0 0 0 5.693 4.103h2.675a5.5 5.5 0 0 0 0 -11h-.5v6\"/><path d=\"M6 9h14\"/><path d=\"M9 17l1 -3\"/><path d=\"M16 14l1 3\"/>","<path d=\"M5 10h14\"/><path d=\"M12 2v2\"/><path d=\"M12 4a5 5 0 0 1 5 5v11a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-11a5 5 0 0 1 5 -5\"/>","<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>"];
+const SYM_AUSGLEICH = "<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>";
+const symbol = innen => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + innen + "</svg>";
 const KATS = ["Kleidung","Schuhe","Spielzeug und Freizeit","Bücher und Medien","Möbel und Einrichtung","Unterwegs","Pflege und Stillen","Haushalt und Sicherheit","Geschenke und Feste","Kurse und Beratung","Versand und Sonstiges"];
 const STUFEN = ["≤68","74–80","86–92","98","104","110","116","122+"];
 const KIND2_AB = "2025-06-01";
@@ -631,6 +636,16 @@ function groesseLesen(text){
   if (mon) { const m = Number(mon[1]); return stufe(m <= 3 ? 62 : m <= 6 ? 68 : m <= 9 ? 74 : m <= 12 ? 80 : m <= 18 ? 86 : m <= 24 ? 92 : 98); }
   return "";
 }
+/* Schuhgröße aus dem Text: zuerst die Zahl hinter „Gr“, sonst die erste Zahl von 15 bis 42 */
+function schuhLesen(text){
+  const t = (" " + text + " ").replace(/\d+(?:[.,]\d+)?\s*(?:cm|mm|ml|€|eur|kg|%|x\d|er\b)/gi, " ").replace(/\d+[.,]\d{2}(?!\d)/g, " ");
+  const passt = s => { const n = Number(s); return n >= 15 && n <= 42 ? String(n) : ""; };
+  const gr = t.match(/(?:gr\.?|größe|groesse|size)\s*(\d{2})/i);
+  if (gr && passt(gr[1])) return passt(gr[1]);
+  for (const s of t.match(/\d+/g) || []) if (passt(s)) return passt(s);
+  return "";
+}
+const groesseVon = (kat, text) => kat === "Kleidung" ? groesseLesen(text) : kat === "Schuhe" ? schuhLesen(text) : "";
 const KAT_WORT = [
   ["Geschenke und Feste", /geschenk|geburtstag|weihnacht|advent|ostern|taufe/],
   ["Versand und Sonstiges", /versand|porto/],
@@ -653,10 +668,10 @@ function kategorieRaten(text){
 /* Posten für die Auswertung aus den Zeilen der Tabelle */
 function postenAus(zeilen){
   return zeilen.filter(z => z.art !== "Ausgleich" && z.was !== "Rundung aus Splitwise").map(z => {
-    const g = z.cent, zur = z.vk ? Math.min(z.vk.cent, g) : 0;
-    return { z, d: z.datum, t: z.was, c: z.kat || kategorieRaten(z.was), g, k: g - zur, zur, p: z.zahler,
+    const g = z.cent, zur = z.vk ? Math.min(z.vk.cent, g) : 0, c = z.kat || kategorieRaten(z.was);
+    return { z, d: z.datum, t: z.was, c, g, k: g - zur, zur, p: z.zahler,
       f: g === 0 ? "u" : zur >= g ? "d" : zur > 0 ? "r" : "n", rd: z.vk ? z.vk.datum : z.datum, dg: !!z.dg,
-      s: z.gr || "" };
+      s: z.gr || (c === "Schuhe" ? schuhLesen(z.was) : "") };
   });
 }
 function monatPlus(ym, n){ const [j, m] = ym.split("-").map(Number); const x = j * 12 + m - 1 + n; return Math.floor(x / 12) + "-" + String(x % 12 + 1).padStart(2, "0"); }
@@ -864,7 +879,7 @@ function splitwiseUmwandeln(text, zusatz){
       if (weg > 0){ z.cent += weg; z.vk = {datum: x.rd || z.datum, cent: weg, an: z.zahler}; verkauft++; }
     }
     if (!z.kat) z.kat = kategorieRaten(z.was);
-    if (!x && z.kat === "Kleidung") z.gr = groesseLesen(z.was);
+    if (!x || !z.gr) z.gr = z.gr || groesseVon(z.kat, z.was);
   }
   for (const l of frei.values()) for (const x of l){
     if (x.f !== "d" || ct(x.g) <= 0) continue;
@@ -1031,7 +1046,7 @@ function zeigen(){
     const kreis = document.createElement("div");
     const kat = z.art === "Ausgleich" ? "" : z.kat || kategorieRaten(z.was);
     kreis.className = "kreis " + (z.art === "Ausgleich" ? "fx" : "kat");
-    kreis.textContent = z.art === "Ausgleich" ? "⇄" : KSYMBOL[KATS.indexOf(kat)] || "📦";
+    kreis.innerHTML = symbol(z.art === "Ausgleich" ? SYM_AUSGLEICH : KSYMBOL[KATS.indexOf(kat)] || KSYMBOL[KSYMBOL.length - 1]);
     if (kat){ kreis.setAttribute("role", "img"); kreis.setAttribute("aria-label", kat); }
     b.append(kreis, links, rechts);
     b.onclick = () => blattAuf(z);
@@ -1095,7 +1110,7 @@ function blattAuf(z, vorgabe){
   $("datum").value = z ? z.datum : heute();
   $("wasFeld").style.display = ausgleich ? "none" : ""; $("katFeld").style.display = ausgleich ? "none" : "";
   $("kat").innerHTML = '<option value="">Selbst erkennen</option>' + KATS.map(k => "<option>" + k + "</option>").join(""); $("kat").value = z && z.kat || "";
-  form.gr = z && z.gr || ""; form.dg = !!(z && z.dg); form.datumAlt = z ? z.datum : ""; form.wasAlt = z ? z.was : "";
+  form.gr = z && z.gr || ""; form.dg = !!(z && z.dg); form.datumAlt = z ? z.datum : ""; form.katAlt = z ? z.kat || "" : ""; form.wasAlt = z ? z.was : "";
   $("zahlerName").textContent = ausgleich ? "Wer gibt das Geld" : "Bezahlt von";
   form.eigen = !ausgleich && ![50, 0].includes(form.anteil);
   $("weg").classList.toggle("auf", !!z); $("weg").textContent = "Löschen"; $("weg").dataset.sicher = "";
@@ -1180,7 +1195,7 @@ $("sichern").onclick = async () => {
   };
   if (neu.art === "Kauf"){
     neu.kat = $("kat").value || kategorieRaten(neu.was);
-    neu.gr = neu.kat !== "Kleidung" ? "" : neu.was === form.wasAlt && form.gr ? form.gr : groesseLesen(neu.was);
+    neu.gr = neu.kat !== "Kleidung" && neu.kat !== "Schuhe" ? "" : neu.was === form.wasAlt && form.gr && neu.kat === form.katAlt ? form.gr : groesseVon(neu.kat, neu.was);
     neu.dg = form.dg && neu.datum === form.datumAlt;
   }
   $("sichern").disabled = true;
@@ -1239,7 +1254,8 @@ function awAuf(){
   if (!aw.par.budget) aw.par.budget = budgetVorgabe(awP) || 60000;
   const wahl = (id, liste, wert) => { $(id).innerHTML = liste.map(([t, w]) => '<option value="' + esc(w) + '">' + esc(t) + "</option>").join(""); $(id).value = wert; };
   wahl("awWer", [["Alle", ""]].concat(namen.concat(GEMEINSAM).map(n => [n, n])), $("awWer").value);
-  wahl("awGr", [["Alle", ""]].concat(STUFEN.map(s => [s, s])), $("awGr").value);
+  const schuhGr = [...new Set(awP.filter(p => p.c === "Schuhe" && p.s).map(p => p.s))].sort((a, b) => a - b);
+  wahl("awGr", [["Alle", ""]].concat(STUFEN.map(s => [s, s]), schuhGr.map(s => ["Schuhe " + s, s])), $("awGr").value);
   const vor = budgetVorgabe(awP), bl = [...new Set([vor, 40000, 60000, 80000].filter(Boolean))].sort((a, b) => a - b);
   $("awProgP").innerHTML = [["Größe Kind 1", "pK1"], ["Größe Kind 2", "pK2"], ["Monate je Größe", "pL"], ["Budget je Größe", "pB"], ["Weitergabe an Kind 2", "pW"]]
     .map(([t, id]) => '<label class="feld"><span>' + t + '</span><select class="eingabe" id="' + id + '"></select></label>').join("");
@@ -1264,7 +1280,7 @@ function awZeigen(){
   $("awKatWahl").value = aw.kat;
   const wahlText = id => { const s = $(id); return s.value ? s.options[s.selectedIndex].text : ""; };
   const gesetzt = filterText(aw.verkaufte, true, $("awVon").value, $("awBis").value, aw.kat, [aw.jahr, $("awText").value.trim() ? "„" + $("awText").value.trim() + "“" : "",
-    $("awMin").value ? "ab " + $("awMin").value + " €" : "", $("awMax").value ? "bis " + $("awMax").value + " €" : "", wahlText("awStatus"), wahlText("awWer"), $("awGr").value ? "Gr. " + $("awGr").value : ""].filter(Boolean));
+    $("awMin").value ? "ab " + $("awMin").value + " €" : "", $("awMax").value ? "bis " + $("awMax").value + " €" : "", wahlText("awStatus"), wahlText("awWer"), $("awGr").value ? (STUFEN.includes($("awGr").value) ? "Gr. " : "Schuhe ") + $("awGr").value : ""].filter(Boolean));
   $("awFilterKnopf").textContent = "Filter" + (gesetzt.length ? " · " + gesetzt.length : "");
   $("awFilterInfo").textContent = gesetzt.join(" · "); $("awFilterInfo").style.display = gesetzt.length && !aw.filterAuf ? "" : "none";
   $("awFilterKnopf").className = aw.filterAuf || gesetzt.length ? "an" : "";
@@ -1318,18 +1334,23 @@ function awVerlauf(F){
     : '<div class="legende">Balken antippen zeigt die Zahlen. Grün nach unten ist Geld aus Verkäufen.</div>';
   if (!aw.rollt){ aw.rollt = true; $("awVerlauf").scrollLeft = 99999; }
 }
-function awGroessen(){
+function awRaster(ziel, posten, reihen, rgb, leer){
   const jetzt = heute().slice(0, 7), ende = (Number(jetzt.slice(0, 4)) + 1) + "-12";
-  const kl = awP.filter(p => p.c === "Kleidung" && p.s && !p.dg);
-  if (!kl.length){ $("awGroessen").innerHTML = '<div class="legende">Noch keine Kleidung mit Größe</div>'; return; }
-  const M = []; for (let m = kl.map(p => p.d.slice(0, 7)).sort()[0]; m <= ende; m = monatPlus(m, 1)) M.push(m);
+  if (!posten.length){ $(ziel).innerHTML = '<div class="legende">' + leer + "</div>"; return; }
+  const M = []; for (let m = posten.map(p => p.d.slice(0, 7)).sort()[0]; m <= ende; m = monatPlus(m, 1)) M.push(m);
   const W = {}; let max = 1;
-  for (const p of kl){ const k = p.s + "|" + p.d.slice(0, 7); W[k] = (W[k] || 0) + p.g; if (W[k] > max) max = W[k]; }
+  for (const p of posten){ const k = p.s + "|" + p.d.slice(0, 7); W[k] = (W[k] || 0) + p.g; if (W[k] > max) max = W[k]; }
   let h = '<div class="heat" style="grid-template-columns:auto repeat(' + M.length + ',9px)"><div class="st"></div>' + M.map(m => '<div class="jahr">' + (m.slice(5) === "01" || m === M[0] ? m.slice(2, 4) : "") + "</div>").join("");
-  for (const s of STUFEN) h += '<div class="st">' + s + "</div>" + M.map(m => { const v = W[s + "|" + m] || 0;
-    return '<div class="z' + (m > jetzt ? " zukunft" : "") + (m === jetzt ? " heute" : "") + '"' + (v ? ' style="background:rgba(124,104,220,' + (0.18 + 0.82 * Math.sqrt(v / max)).toFixed(2) + ')"' : "") + "></div>"; }).join("");
-  $("awGroessen").innerHTML = h + "</div>";
-  if (!aw.rollt2){ aw.rollt2 = true; $("awGroessen").scrollLeft = 99999; }
+  for (const s of reihen) h += '<div class="st">' + s + "</div>" + M.map(m => { const v = W[s + "|" + m] || 0;
+    return '<div class="z' + (m > jetzt ? " zukunft" : "") + (m === jetzt ? " heute" : "") + '"' + (v ? ' style="background:rgba(' + rgb + "," + (0.18 + 0.82 * Math.sqrt(v / max)).toFixed(2) + ')"' : "") + "></div>"; }).join("");
+  $(ziel).innerHTML = h + "</div>";
+  if (!aw["rollt" + ziel]){ aw["rollt" + ziel] = true; $(ziel).scrollLeft = 99999; }
+}
+function awGroessen(){
+  awRaster("awGroessen", awP.filter(p => p.c === "Kleidung" && p.s && !p.dg), STUFEN, "124,104,220", "Noch keine Kleidung mit Größe");
+  const sch = awP.filter(p => p.c === "Schuhe" && p.s && !p.dg), n = sch.map(p => Number(p.s)), reihen = [];
+  for (let g = Math.min(...n); sch.length && g <= Math.max(...n); g++) reihen.push(String(g));
+  awRaster("awSchuhe", sch, reihen, "224,140,60", "Noch keine Schuhe mit Größe");
 }
 function awPrognose(){
   const r = prognose(awP, aw.par, heute()), F = ["var(--paT)", "var(--plus)", "var(--minus)", "var(--pxT)"];
