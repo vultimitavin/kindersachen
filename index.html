@@ -86,12 +86,18 @@ input{font:inherit; color:inherit}
 #schleier.auf,#schleier2.auf{display:flex}
 #blatt,#blatt2{background:var(--bg); width:100%; max-width:560px; border-radius:28px 28px 0 0;
   padding:20px 16px calc(18px + env(safe-area-inset-bottom)); max-height:94vh; overflow:auto}
+/* als App vom Home Bildschirm: Blätter füllen den ganzen Bildschirm, der Inhalt beginnt unter der Uhrzeit */
+@media (display-mode: standalone){
+  #blatt,#blatt2{max-height:none; height:100%; border-radius:0; padding-top:calc(env(safe-area-inset-top) + 14px)}
+  #blatt{display:flex; flex-direction:column} #blatt > *{flex:none} #blatt .fuss{margin-top:auto; bottom:0} #blatt{padding-bottom:0}
+}
 #blatt h2,#blatt2 h2{margin:0 0 14px 4px; font-size:20px; font-weight:800; display:flex; justify-content:space-between; align-items:center}
 /* Schließen sitzt unten in einer festen Leiste, weit weg von den Knöpfen von Scriptable oben */
 .fuss{position:sticky; bottom:calc(-18px - env(safe-area-inset-bottom)); display:flex; gap:10px; align-items:center; background:var(--bg); margin:14px -16px 0; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--linie)}
 .fuss .gross{flex:1; margin:0}
-#abbrechen{flex:none; background:var(--chip); color:var(--text); font-weight:600; font-size:16px; padding:15px 18px; border-radius:18px}
-#abbrechen:active{opacity:.6}
+/* zweitrangiger Knopf: gleiche Form wie .gross, ruhige Farbe */
+.gross.zweit{background:var(--chip); color:var(--text)}
+.fuss .gross.zweit{flex:none; width:auto; padding-left:22px; padding-right:22px}
 .zuKnopf{flex:none; width:40px; height:40px; border-radius:50%; background:var(--chip); color:var(--text); display:flex; align-items:center; justify-content:center}
 label.feld{display:block; margin-bottom:14px}
 label.feld span, .feldname{display:block; color:var(--leise); font-size:13px; font-weight:600; margin:0 6px 5px}
@@ -375,7 +381,7 @@ window.onerror = function(text, quelle, zeile){ var l = document.getElementById(
     <div id="schuldText"></div>
     <div id="sichernGrund"></div>
     <button id="weg">Löschen</button>
-    <div class="fuss"><button id="abbrechen">Abbrechen</button><button class="gross" id="sichern">Speichern</button></div>
+    <div class="fuss"><button class="gross zweit" id="abbrechen">Abbrechen</button><button class="gross" id="sichern">Speichern</button></div>
   </div>
 </div>
 
