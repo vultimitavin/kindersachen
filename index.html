@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kindersachen</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kindersachen">
+<meta name="theme-color" content="#f4f2f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#19181f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f4f2f9; --karte:#ffffff; --text:#332f40; --leise:#908aa0; --linie:#ece8f4;
+  --haupt:#c2b7ee; --hauptText:#33296b; --plus:#2a8a6c; --minus:#b0762a; --chip:#e9e5f3;
+  --pa:#ddd5f6; --paT:#4a3f8a; --pb:#cdeadb; --pbT:#24614a; --pg:#f6e7b0; --pgT:#6b5210; --px:#cfe2f3; --pxT:#274a6b;
+  --standPlus:linear-gradient(140deg,#d3f0e2,#dcecf6); --standMinus:linear-gradient(140deg,#f8ecc0,#f6e0c4); --standNull:linear-gradient(140deg,#e2dbf8,#d9e4f7);
+  --schatten:0 1px 2px rgba(60,50,100,.05), 0 8px 24px rgba(60,50,100,.08); --knopfSchatten:0 8px 22px rgba(120,100,200,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#19181f; --karte:#25232d; --text:#f0edf7; --leise:#a09ab0; --linie:#322f3c;
+    --haupt:#c2b7ee; --hauptText:#2a2158; --plus:#8fd6b8; --minus:#e6b877; --chip:#302d3b;
+    --pa:#433b6b; --paT:#ddd6f8; --pb:#2a4d40; --pbT:#c8ecdc; --pg:#54481f; --pgT:#f6e7b0; --px:#2f4860; --pxT:#cfe4f6;
+    --standPlus:linear-gradient(140deg,#25463b,#2a4052); --standMinus:linear-gradient(140deg,#4f431f,#523a28); --standNull:linear-gradient(140deg,#3c3562,#2f4058);
+    --schatten:0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.25); --knopfSchatten:0 8px 22px rgba(0,0,0,.4);}
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.35 ui-rounded,"SF Pro Rounded","Nunito",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(104px + env(safe-area-inset-bottom))}
+button{font:inherit; color:inherit; border:0; background:none; padding:0; cursor:pointer}
+input{font:inherit; color:inherit}
+.breite{max-width:560px; margin:0 auto; padding:0 16px}
+
+#stand{margin:18px 0 16px; padding:26px 20px 22px; text-align:center; border-radius:28px;
+  background:var(--standNull); box-shadow:var(--schatten)}
+#stand.plus{background:var(--standPlus)} #stand.minus{background:var(--standMinus)}
+#stand .wer{font-size:15px; font-weight:500; opacity:.75}
+#stand .summe{font-size:46px; font-weight:800; letter-spacing:-.02em; margin:0 0 14px; font-variant-numeric:tabular-nums}
+#ausgleich{background:var(--karte); border-radius:999px; padding:9px 20px; font-size:15px; font-weight:600}
+
+#suche{width:100%; background:var(--chip); border:0; border-radius:16px; padding:11px 16px; outline:none; -webkit-appearance:none}
+#suche::placeholder{color:var(--leise)}
+
+.monat{display:flex; justify-content:space-between; align-items:baseline; margin:22px 6px 8px; font-weight:700; font-size:15px}
+.monat{gap:12px} .monat span:first-child{white-space:nowrap}
+.monat span:last-child{color:var(--leise); font-weight:600; font-size:13px; font-variant-numeric:tabular-nums; text-align:right}
+.gruppe{background:var(--karte); border-radius:22px; overflow:hidden; box-shadow:var(--schatten)}
+.zeile{display:flex; width:100%; text-align:left; padding:12px 14px; gap:12px; align-items:center;
+  border-top:1px solid var(--linie)}
+.zeile:first-child{border-top:0}
+.zeile:active{background:var(--chip)}
+.kreis{flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:16px}
+.fa{background:var(--pa); color:var(--paT)} .fb{background:var(--pb); color:var(--pbT)}
+.fg{background:var(--pg); color:var(--pgT)} .fx{background:var(--px); color:var(--pxT)}
+.zeile .links{flex:1; min-width:0}
+.zeile .was{font-weight:600; line-height:1.25; overflow-wrap:anywhere}
+.zeile .klein{color:var(--leise); font-size:13px}
+.zeile .fehlt{color:var(--minus); font-size:14px; white-space:nowrap}
+.zeile .verkauft{margin-top:3px; font-size:13px; font-weight:600; color:var(--pxT)}
+.zeile .rechts{flex:none; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.zeile .teil{font-size:13px}
+.plus{color:var(--plus)} .minus{color:var(--minus)}
+#sucheReihe{display:flex; gap:8px}
+#sucheReihe #suche{flex:1; min-width:0}
+#verlaufKnopf{flex:none; background:var(--chip); border-radius:16px; padding:0 16px; font-weight:600; font-size:15px}
+.vz{padding:12px 4px; border-top:1px solid var(--linie); overflow-wrap:anywhere}
+.vz:first-child{border-top:0}
+.vz .wann{color:var(--leise); font-size:13px}
+.vz .tat{font-weight:700}
+.vz .mehr{color:var(--leise); font-size:14px}
+#verlaufLeer{text-align:center; color:var(--leise); padding:30px 0}
+#ordnerInfo{text-align:center; color:var(--leise); font-size:14px; margin:18px 8px 0; overflow-wrap:anywhere}
+#leer{text-align:center; color:var(--leise); margin-top:48px}
+
+#neuLeiste{position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--linie); padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+#neu{display:block; width:100%; max-width:528px; margin:0 auto; background:var(--haupt); color:var(--hauptText); font-weight:700; font-size:17px; padding:14px 36px; border-radius:18px}
+.gross:active{transform:scale(.98)}
+
+#schleier,#schleier2{position:fixed; inset:0; background:rgba(30,25,50,.4); display:none; align-items:flex-end; justify-content:center}
+#schleier.auf,#schleier2.auf{display:flex}
+#blatt,#blatt2{background:var(--bg); width:100%; max-width:560px; border-radius:28px 28px 0 0;
+  padding:20px 16px calc(18px + env(safe-area-inset-bottom)); max-height:94vh; overflow:auto}
+#blatt h2,#blatt2 h2{margin:0 0 14px 4px; font-size:20px; font-weight:800; display:flex; justify-content:space-between; align-items:center}
+/* Schließen sitzt unten in einer festen Leiste, weit weg von den Knöpfen von Scriptable oben */
+.fuss{position:sticky; bottom:calc(-18px - env(safe-area-inset-bottom)); display:flex; gap:10px; align-items:center; background:var(--bg); margin:14px -16px 0; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--linie)}
+.fuss .gross{flex:1; margin:0}
+#auswertung .fuss{bottom:0; margin-top:26px}
+.zuKnopf{flex:none; width:52px; height:52px; border-radius:50%; background:var(--chip); color:var(--text); display:flex; align-items:center; justify-content:center}
+label.feld{display:block; margin-bottom:14px}
+label.feld span, .feldname{display:block; color:var(--leise); font-size:13px; font-weight:600; margin:0 6px 5px}
+.eingabe{width:100%; background:var(--karte); border:2px solid transparent; border-radius:16px; padding:12px 14px; outline:none;
+  box-shadow:var(--schatten); -webkit-appearance:none; min-height:50px}
+.eingabe:focus{border-color:var(--haupt)}
+textarea.eingabe{display:block; resize:none; overflow:hidden; font:inherit; color:inherit; line-height:1.35}
+#vkBetrag{font-size:22px; font-weight:700; text-align:right}
+#vkText{margin:-4px 6px 16px; color:var(--leise); font-size:14px; font-weight:600}
+#vkText:empty{display:none}
+#betrag{font-size:32px; font-weight:800; text-align:right}
+.chips{display:flex; gap:8px; margin-bottom:14px}
+.chips button{flex:1; min-width:0; background:var(--chip); border-radius:16px; padding:12px 6px; font-size:15px; font-weight:600;
+  overflow-wrap:anywhere; line-height:1.2}
+.chips button.an{background:var(--haupt); color:var(--hauptText)}
+.chips button.an.fa{background:var(--pa); color:var(--paT)} .chips button.an.fb{background:var(--pb); color:var(--pbT)}
+.chips button.an.fg{background:var(--pg); color:var(--pgT)}
+.chips button.an.fa{box-shadow:inset 0 0 0 2.5px var(--paT)} .chips button.an.fb{box-shadow:inset 0 0 0 2.5px var(--pbT)} .chips button.an.fg{box-shadow:inset 0 0 0 2.5px var(--pgT)}
+#regler{display:none; margin:-4px 6px 14px}
+#regler.auf{display:block}
+#regler input{width:100%; accent-color:var(--haupt)}
+#regler .werte{display:flex; justify-content:space-between; font-size:14px; color:var(--leise)}
+.gross{width:100%; background:var(--haupt); color:var(--hauptText); font-weight:700; font-size:17px;
+  padding:16px; border-radius:999px; margin-top:4px}
+.gross:disabled{opacity:.4}
+#weg{width:100%; color:var(--minus); font-weight:600; padding:14px; display:none}
+#weg.auf{display:block}
+#fehler{position:fixed; top:calc(12px + env(safe-area-inset-top)); left:16px; right:16px; background:#8a5a1c; color:#fff;
+  padding:12px 16px; border-radius:16px; display:none; z-index:9}
+#fehler.auf{display:block}
+#lade{text-align:center; color:var(--leise); padding:120px 24px 0; overflow-wrap:anywhere}
+#start{display:none; padding-top:60px}
+#start.auf{display:block}
+#splitText{margin:0 6px 18px; font-weight:600; overflow-wrap:anywhere}
+#dateiNein{width:100%; color:var(--leise); font-weight:600; padding:14px; margin-top:6px}
+.startText{color:var(--leise); font-size:14px; margin:0 6px 14px; overflow-wrap:anywhere}
+.startText b{color:var(--text); font-weight:600}
+#abmelden{width:100%; color:var(--leise); font-weight:600; padding:14px; margin-top:10px}
+#splitNein{width:100%; color:var(--leise); font-weight:600; padding:14px; margin-top:6px}
+#start h1{font-size:30px; font-weight:800; margin:0 0 22px 4px}
+/* Rückmeldung beim Antippen: jeder Knopf wird kurz dunkler und etwas kleiner */
+button, .awSp{-webkit-tap-highlight-color:transparent; transition:transform .08s ease, filter .08s ease, opacity .08s ease}
+button:active, .awSp:active{transform:scale(.96); filter:brightness(.88)}
+@media (prefers-color-scheme:dark){ button:active, .awSp:active{filter:brightness(1.35)} }
+button:disabled:active{transform:none; filter:none}
+.zeile:active, .pz:active, .katZ:active{transform:none}
+.pz:active, .katZ:active{filter:none; opacity:.55}
+/* in Scriptable liegen oben links und rechts zwei Knöpfe über der Seite: Platz lassen */
+.inapp body{padding-top:calc(env(safe-area-inset-top) + 56px)}
+.inapp #blatt h2, .inapp #blatt2 h2, .inapp #auswertung h2{padding-top:56px}
+.inapp #start{padding-top:96px}
+#schuldText{margin:2px 6px 16px; font-size:15px; font-weight:600}
+#schuldText:empty{display:none}
+#sichernGrund{text-align:center; color:var(--leise); font-size:13px; font-weight:600; min-height:4px}
+#verwerfen{display:none; background:var(--pa); color:var(--paT); border-radius:18px; padding:12px 12px 0; margin-bottom:14px; font-weight:600}
+#verwerfen.auf{display:block}
+#verwerfen .chips{margin-top:10px} #verwerfen .chips button{background:var(--karte); color:var(--text)} #verwerfen #verwerfenJa{color:var(--minus)}
+#zurueckholen{position:fixed; left:16px; right:16px; bottom:calc(96px + env(safe-area-inset-bottom)); max-width:528px; margin:0 auto; background:var(--text); color:var(--bg);
+  border-radius:16px; padding:6px 6px 6px 16px; display:none; justify-content:space-between; align-items:center; font-weight:600; z-index:8}
+#zurueckholen.auf{display:flex; gap:10px}
+#zurueckKnopf{flex:none}
+#zurueckKnopf{background:var(--haupt); color:var(--hauptText); border-radius:12px; padding:9px 14px; font-weight:700}
+#knoepfe{display:flex; gap:8px; margin-top:8px}
+#knoepfe button.an{background:var(--haupt); color:var(--hauptText)}
+.filterInfo{color:var(--leise); font-size:13px; font-weight:600; margin:6px 6px 0}
+/* aufgeklappter Filter: eigene getönte Fläche, damit er sich von der Liste abhebt */
+#filterBlock, #awFilterBlock{margin:10px 0 26px; padding:16px 14px 14px; background:var(--pa); border-radius:22px}
+#filterBlock .feldname, #filterBlock label.feld span, #awFilterBlock .feldname, #awFilterBlock label.feld span{color:var(--paT)}
+#filterBlock .chips button, #awFilterBlock .chips button{background:var(--karte)}
+#filterBlock .chips button.an, #awFilterBlock .chips button.an{background:var(--haupt); color:var(--hauptText)}
+#filterBlock .zwei .feld, #awFilterBlock .zwei .feld{margin-bottom:14px}
+#awFilterBlock #awText{margin-bottom:14px}
+#fLeeren{width:100%; background:var(--karte); border-radius:16px; padding:12px; font-weight:600}
+#versteckt{display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; background:var(--pa); color:var(--paT); border-radius:16px; font-size:14px; font-weight:600; padding:11px 14px; margin-top:14px}
+#versteckt u{flex:none}
+#knoepfe button{flex:1; background:var(--chip); border-radius:16px; padding:10px 6px; font-weight:600; font-size:15px}
+#auswertung{position:fixed; inset:0; background:var(--bg); overflow:auto; display:none; padding:calc(14px + env(safe-area-inset-top)) 0 0; -webkit-overflow-scrolling:touch}
+#auswertung.auf{display:block}
+#auswertung h2{margin:0 0 14px 4px; font-size:24px; font-weight:800; display:flex; justify-content:space-between; align-items:center}
+.awTitel{font-weight:800; font-size:18px; margin:26px 4px 10px}
+.awKarte{background:var(--karte); border-radius:22px; padding:14px; box-shadow:var(--schatten)}
+.kzName{color:var(--leise); font-size:13px; font-weight:600}
+.kzZahl{font-size:32px; font-weight:800; font-variant-numeric:tabular-nums; margin:0 0 10px}
+.kzReihen{margin-top:10px; border-top:1px solid var(--linie); padding-top:6px}
+.balken{display:flex; height:14px; border-radius:999px; overflow:hidden; background:var(--chip)}
+.balken i{display:block; height:100%}
+.legende{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--leise); margin-top:8px}
+.legende i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px}
+.chips.wrap{flex-wrap:wrap} .chips.wrap button{flex:none; padding:9px 14px}
+.zwei{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.zwei .feld{margin-bottom:10px; min-width:0}
+select.eingabe{-webkit-appearance:none; appearance:none; font:inherit; color:inherit; padding-right:38px; background-repeat:no-repeat; background-position:right 14px center; background-size:14px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23908aa0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
+#awText{margin-bottom:10px}
+#awLeeren{width:100%; background:var(--karte); border-radius:16px; padding:12px; font-weight:600}
+#knoepfe2{display:flex; margin-top:10px}
+#knoepfe2 button{flex:1; background:var(--chip); border-radius:16px; padding:10px 6px; font-weight:600; font-size:15px}
+#knoepfe2 button.an{background:var(--haupt); color:var(--hauptText)}
+.katZ{display:block; width:100%; text-align:left; padding:7px 8px; border-radius:12px}
+.katZ.an{background:var(--pa)} .katZ.an .kopf b, .katZ.an .kopf span{color:var(--paT)}
+.awHinweis{color:var(--leise); font-size:13px; font-weight:600; margin:-4px 6px 8px}
+.nurKat{display:flex; justify-content:space-between; align-items:center; width:100%; background:var(--pa); color:var(--paT); border-radius:16px; padding:11px 14px; font-weight:600; margin-bottom:8px}
+.katZ .kopf{display:flex; justify-content:space-between; gap:10px; font-size:15px; margin-bottom:4px}
+.katZ .kopf b{font-weight:600} .katZ .kopf span{color:var(--leise); white-space:nowrap; font-variant-numeric:tabular-nums}
+.awRoll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+.awChart{display:flex; align-items:stretch; gap:3px; min-width:min-content; padding:4px 14px 0}
+.awSp{flex:none; display:flex; flex-direction:column; align-items:center; cursor:pointer}
+.awSp .oben{display:flex; flex-direction:column-reverse; justify-content:flex-start; border-bottom:1px solid var(--leise)}
+.awSp .oben i, .awSp .unten i{display:block; width:100%}
+.awSp .oben i:last-child{border-radius:4px 4px 0 0}
+.awSp .unten i{background:var(--plus); border-radius:0 0 4px 4px}
+.awSp span{font-size:11px; line-height:1.25; color:var(--leise); margin-top:3px; white-space:nowrap; text-align:center}
+.awSp.an .oben, .awSp.an .unten{outline:2px solid var(--text); outline-offset:1px; border-radius:4px}
+#awDetail{margin-top:10px; font-size:14px}
+#awDetail .zl{display:flex; justify-content:space-between; gap:10px; padding:3px 0}
+.heat{display:grid; gap:2px; min-width:min-content; align-items:center; font-size:11px; color:var(--leise)}
+.heat .z{height:16px; border-radius:3px; background:var(--chip)}
+@media (prefers-color-scheme:dark){ .heat .z{background:#454156} }
+.heat .z.zukunft{opacity:.45}
+.heat .z.heute{box-shadow:-2px 0 0 var(--minus)}
+.heat .st{position:sticky; left:0; background:var(--karte); padding-right:6px; white-space:nowrap; font-weight:600; z-index:1}
+.heat .jahr{font-weight:700; color:var(--text)}
+.progZ{display:flex; justify-content:space-between; padding:4px 0; font-size:15px}
+.progZ b{font-variant-numeric:tabular-nums}
+.pz{display:block; width:100%; text-align:left; padding:11px 2px; border-top:1px solid var(--linie)}
+.pz:first-child{border-top:0}
+.pz .t{font-weight:600; line-height:1.25; overflow-wrap:anywhere; display:flex; justify-content:space-between; gap:10px}
+.pz .t b{flex:none; color:var(--leise); font-weight:400}
+.pz .m{color:var(--leise); font-size:13px; margin-top:2px}
+.pz .w{font-size:13px; font-variant-numeric:tabular-nums; margin-top:2px}
+#awMehr{width:100%; padding:14px; color:var(--leise); font-weight:600}
+</style>
+</head>
+<body>
+<div id="fehler"></div>
+<div id="zurueckholen"><span id="zurueckText"></span><button id="zurueckKnopf">Rückgängig</button></div>
+<div id="lade">Lädt</div>
+<script>
+/* zeigt Fehler der Seite an, statt leer zu bleiben */
+window.onerror = function(text, quelle, zeile){ var l = document.getElementById("lade"); l.style.display = ""; l.textContent = "Fehler in der Seite: " + text + " (Zeile " + zeile + ")"; };
+</script>
+
+<div id="start" class="breite">
+  <h1>Kindersachen</h1>
+  <div id="startNamen">
+    <label class="feld"><span>Dein Name</span><input class="eingabe" id="nameA" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+    <label class="feld"><span>Zweiter Name</span><input class="eingabe" id="nameB" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+    <button class="gross" id="namenFertig">Weiter</button>
+  </div>
+  <div id="startSplit" style="display:none">
+    <div class="feldname" id="splitTitel">Splitwise Datei gefunden</div>
+    <div id="splitText"></div>
+    <button class="gross" id="splitJa">Übernehmen</button>
+    <button id="splitNein">Ohne starten</button>
+  </div>
+  <div id="startGithub" style="display:none">
+    <div class="feldname">Mit eurer Tabelle verbinden</div>
+    <div class="startText">Die Tabelle liegt in eurem privaten GitHub Repo. Der Schlüssel bleibt nur auf diesem Handy.</div>
+    <label class="feld"><span>Repo</span><input class="eingabe" id="ghRepo" type="text" placeholder="name/kindersachen-daten" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+    <label class="feld"><span>Schlüssel</span><input class="eingabe" id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+    <button class="gross" id="ghFertig">Verbinden</button>
+    <div class="startText" id="ghMeldung"></div>
+  </div>
+  <div id="startDatei" style="display:none">
+    <div class="feldname">Alte Daten übernehmen</div>
+    <div class="startText">Die Tabelle ist noch leer. Du kannst eure bisherigen Dateien wählen: <b>kindersachen.csv</b> aus dem iCloud Ordner, dazu gern <b>verlauf.csv</b> und <b>namen.txt</b>. Oder die Ausfuhr aus Splitwise mit der Zusatzdatei.</div>
+    <input id="dateiWahl" type="file" multiple accept=".csv,.json,.txt,text/csv,application/json,text/plain" style="display:none">
+    <button class="gross" id="dateiKnopf">Dateien wählen</button>
+    <button id="dateiNein">Ohne alte Daten starten</button>
+    <div class="startText" id="dateiMeldung"></div>
+  </div>
+  <div id="startWer">
+    <div class="feldname">Wer bist du?</div>
+    <div class="chips" id="werChips"></div>
+  </div>
+</div>
+
+<div id="haupt" class="breite" style="display:none">
+  <div id="stand">
+    <div class="wer" id="standText"></div>
+    <div class="summe" id="standSumme"></div>
+    <button id="ausgleich">Ausgleichen</button>
+  </div>
+  <div id="sucheReihe">
+    <input id="suche" type="search" placeholder="Suchen" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+  </div>
+  <div id="knoepfe"><button id="filterKnopf">Filter</button><button id="awKnopf">Auswertung</button><button id="verlaufKnopf">Protokoll</button></div>
+  <div class="filterInfo" id="filterInfo" style="display:none"></div>
+  <div id="filterBlock" style="display:none">
+    <div class="feldname">Verkaufte Teile</div>
+    <div class="chips" id="fVerkauft"></div>
+    <div class="zwei">
+      <label class="feld"><span>Von</span><input class="eingabe" id="fVon" type="date"></label>
+      <label class="feld"><span>Bis</span><input class="eingabe" id="fBis" type="date"></label>
+    </div>
+    <label class="feld"><span>Kategorie</span><select class="eingabe" id="fKat"></select></label>
+    <button id="fLeeren">Filter leeren</button>
+  </div>
+  <button id="versteckt" style="display:none"></button>
+  <div id="liste"></div>
+  <div id="leer">Noch kein Kauf</div>
+  <div id="ordnerInfo" style="display:none"></div>
+</div>
+<div id="neuLeiste" style="display:none"><button id="neu">+ Kauf</button></div>
+
+<div id="auswertung">
+  <div class="breite">
+    <h2><span>Auswertung</span></h2>
+    <div class="chips" id="awModus" style="margin-bottom:6px"></div>
+    <div class="awHinweis" style="margin:0 6px 12px">Brutto ist der Kaufpreis. Netto ist der Kaufpreis minus Verkauf.</div>
+    <div id="awKpi"></div>
+    <div id="knoepfe2"><button id="awFilterKnopf">Filter</button></div>
+    <div class="filterInfo" id="awFilterInfo" style="display:none"></div>
+    <div id="awFilterBlock" style="display:none">
+    <div class="feldname">Verkaufte Teile</div>
+    <div class="chips" id="awVerkauft"></div>
+    <div class="zwei">
+      <label class="feld"><span>Von</span><input class="eingabe" id="awVon" type="date"></label>
+      <label class="feld"><span>Bis</span><input class="eingabe" id="awBis" type="date"></label>
+    </div>
+    <label class="feld"><span>Kategorie</span><select class="eingabe" id="awKatWahl"></select></label>
+    <div class="feldname">Jahr</div>
+    <div class="chips wrap" id="awJahr"></div>
+    <input class="eingabe" id="awText" type="search" placeholder="Suchen" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+    <div class="zwei">
+      <label class="feld"><span>Betrag von</span><input class="eingabe" id="awMin" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label class="feld"><span>Betrag bis</span><input class="eingabe" id="awMax" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label class="feld"><span>Status</span><select class="eingabe" id="awStatus"><option value="">Alle</option><option value="r">Teilweise verkauft</option><option value="d">Ganz verkauft</option><option value="u">Preis fehlt</option></select></label>
+      <label class="feld"><span>Bezahlt von</span><select class="eingabe" id="awWer"></select></label>
+      <label class="feld"><span>Größe</span><select class="eingabe" id="awGr"></select></label>
+    </div>
+    <button id="awLeeren">Filter leeren</button>
+    </div>
+    <div class="awTitel">Kategorien</div>
+    <div class="awHinweis">Kategorie antippen filtert</div>
+    <div class="awKarte" id="awKat"></div>
+    <div class="awTitel">Zeitverlauf</div>
+    <div class="chips" id="awTakt"></div>
+    <div class="awKarte"><div class="legende" id="awSpitze" style="margin:0 0 8px"></div><div class="awRoll" id="awVerlauf"></div><div class="legende" id="awFarben"></div><div id="awDetail"></div></div>
+    <div class="awTitel">Größen</div>
+    <div class="awKarte"><div class="awRoll" id="awGroessen"></div><div class="legende">Je kräftiger, desto mehr Geld für Kleidung in dieser Größe. Der Strich ist heute.</div></div>
+    <div class="awTitel" id="awProgTitel">Vorschau</div>
+    <div class="awHinweis" style="margin-top:0">Kind 1 ist das ältere Kind. Kind 2 trägt Größen bis 92, gekauft ab Juni 2025. Weitergabe heißt: so viel erbt Kind 2 von Kind 1. Budget ist, was eine Größe insgesamt kostet.</div>
+    <div class="zwei" id="awProgP"></div>
+    <div class="awKarte"><div id="awProg"></div></div>
+    <div class="awTitel" id="awListeTitel">Einzelposten</div>
+    <div class="awHinweis">Posten antippen öffnet ihn zum Ändern</div>
+    <label class="feld"><span>Sortierung</span><select class="eingabe" id="awSort"><option value="datum">Datum</option><option value="betrag">Betrag</option><option value="kat">Kategorie</option><option value="name">Name</option></select></label>
+    <div class="awKarte" id="awListe"></div>
+    <div class="fuss"><button id="awZu" class="zuKnopf" aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </div>
+</div>
+
+<div id="schleier">
+  <div id="blatt">
+    <h2><span id="blattTitel">Kauf</span></h2>
+    <div id="verwerfen"><div>Eingaben verwerfen?</div><div class="chips"><button id="verwerfenNein">Weiter bearbeiten</button><button id="verwerfenJa">Verwerfen</button></div></div>
+    <label class="feld"><span>Betrag in Euro</span><input class="eingabe" id="betrag" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="0,00" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+    <label class="feld" id="wasFeld"><span>Was</span><textarea class="eingabe" id="was" rows="1" placeholder="Winterjacke" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></label>
+    <div class="feldname" id="zahlerName">Bezahlt von</div>
+    <div class="chips" id="zahler"></div>
+    <div id="teilBlock">
+      <div class="feldname">Aufteilung</div>
+      <div class="chips" id="teilen"></div>
+      <div id="regler"><input type="range" id="anteil" min="0" max="100" step="5"><div class="werte"><span id="anteilA"></span><span id="anteilB"></span></div></div>
+    </div>
+    <label class="feld" id="katFeld"><span>Kategorie</span><select class="eingabe" id="kat"></select></label>
+    <label class="feld"><span>Datum</span><input class="eingabe" id="datum" type="date"></label>
+    <div id="vkBlock">
+      <div class="feldname">Wieder verkauft</div>
+      <div class="chips" id="vkWahl"></div>
+      <div id="vkFelder">
+        <label class="feld"><span>Verkaufspreis in Euro</span><input class="eingabe" id="vkBetrag" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="0,00" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+        <div class="feldname">Geld bekommen</div>
+        <div class="chips" id="vkAn"></div>
+        <label class="feld"><span>Verkauft am</span><input class="eingabe" id="vkDatum" type="date"></label>
+        <div id="vkText"></div>
+      </div>
+    </div>
+    <div id="schuldText"></div>
+    <div id="sichernGrund"></div>
+    <button id="weg">Löschen</button>
+    <div class="fuss"><button id="zu" class="zuKnopf" aria-label="Abbrechen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="gross" id="sichern">Speichern</button></div>
+  </div>
+</div>
+
+<div id="schleier2">
+  <div id="blatt2">
+    <h2><span>Protokoll</span></h2>
+    <div id="verlaufListe"></div>
+    <button id="abmelden" style="display:none">Dieses Handy von GitHub trennen</button>
+    <div class="fuss"><button id="zu2" class="zuKnopf" aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </div>
+</div>
+
+<script>
+/*APP*/
+"use strict";
+const DATEI = "kindersachen.csv", NAMEN = "namen.txt", GEMEINSAM = "Gemeinsam";
+const KOPF = ["id","datum","was","betrag","bezahlt_von","eigener_anteil_prozent","art","verkauft_am","verkauf_betrag","verkauf_an","kategorie","groesse","datum_geschaetzt"];
+const $ = id => document.getElementById(id);
+document.addEventListener("touchstart", () => {}, {passive: true});   // sonst zeigt das iPhone den gedrückten Zustand nicht
+if (window.IN_APP) document.documentElement.classList.add("inapp");
+
+/* ---------- Verbindung zur Datei ---------- */
+const schlange = []; let abholer = null; const offen = {}; let nr = 0;
+/* GitHub: die Tabelle liegt als Datei in einem privaten Repo, Zugang mit einem Schlüssel je Handy */
+let GH = null;
+try{ GH = JSON.parse(localStorage.getItem("github") || "null"); }catch(e){ GH = null; }
+const LOKAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
+const ghSha = {};
+function ghFehler(status){
+  const e = new Error(status === 401 ? "Der Schlüssel gilt nicht mehr. Bitte neu verbinden." : status === 403 ? "GitHub lässt das gerade nicht zu (Rechte des Schlüssels oder zu viele Anfragen)."
+    : status === 404 ? "Das Repo wurde nicht gefunden. Stimmt der Name und darf der Schlüssel es lesen?" : status === 409 || status === 422 ? "Das andere Handy hat gerade gespeichert. Bitte nochmal versuchen." : "GitHub antwortet mit Fehler " + status + ".");
+  e.konflikt = status === 409 || status === 422; e.status = status; return e;
+}
+async function ghRuf(pfad, opt, zugang){
+  const g = zugang || GH;
+  try{
+    return await fetch((g.api || "https://api.github.com") + "/repos/" + g.repo + pfad, Object.assign({cache: "no-store",
+      headers: {Authorization: "Bearer " + g.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}}, opt || {}));
+  }catch(e){ throw new Error("Keine Verbindung zu GitHub. Bist du online?"); }
+}
+const b64Zu = text => { const b = new TextEncoder().encode(text); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
+const b64Von = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function github(art, d){
+  if (art === "ichLesen") return localStorage.getItem("ich");
+  if (art === "ichSetzen"){ localStorage.setItem("ich", d.name); return true; }
+  if (art === "splitwise") return null;                       // hier kommen alte Daten über „Dateien wählen“
+  const pfad = "/contents/" + encodeURIComponent(d.name);
+  if (art === "lesen"){
+    const r = await ghRuf(pfad);
+    if (r.status === 404){ delete ghSha[d.name]; return null; }
+    if (!r.ok) throw ghFehler(r.status);
+    const j = await r.json(); ghSha[d.name] = j.sha;
+    if (j.content || !j.size) return b64Von(j.content || "");
+    const roh = await ghRuf(pfad, {headers: {Authorization: "Bearer " + GH.token, Accept: "application/vnd.github.raw+json"}});   // große Datei
+    if (!roh.ok) throw ghFehler(roh.status);
+    return await roh.text();
+  }
+  if (art === "schreiben"){
+    const koerper = {message: "Kindersachen: " + d.name, content: b64Zu(d.text)};
+    if (ghSha[d.name]) koerper.sha = ghSha[d.name];
+    const r = await ghRuf(pfad, {method: "PUT", body: JSON.stringify(koerper)});
+    if (!r.ok) throw ghFehler(r.status);
+    const j = await r.json(); ghSha[d.name] = j.content && j.content.sha;
+    return true;
+  }
+}
+function ruf(art, daten){
+  if (!window.IN_APP && GH) return github(art, daten || {});
+  if (!window.IN_APP) return Promise.resolve(probe(art, daten || {}));
+  return new Promise((gut, schlecht) => {
+    const id = ++nr; offen[id] = {gut, schlecht};
+    const m = JSON.stringify(Object.assign({id, art}, daten || {}));
+    schlange.push(m);
+  });
+}
+window.holen = function(){ return schlange.length ? schlange.shift() : ""; };   // der Rahmen fragt regelmäßig nach
+window.antwort = function(id, wert){
+  const o = offen[id]; delete offen[id]; if (!o) return;
+  if (wert && wert.fehler) o.schlecht(new Error(wert.fehler)); else o.gut(wert ? wert.wert : null);
+};
+function probe(art, d){   // nur im Browser am Rechner
+  if (art === "lesen") return localStorage.getItem("datei:" + d.name);
+  if (art === "schreiben"){ localStorage.setItem("datei:" + d.name, d.text); return true; }
+  if (art === "splitwise") return JSON.parse(localStorage.getItem("splitwise") || "null");
+  if (art === "ichLesen") return localStorage.getItem("ich");
+  if (art === "ichSetzen"){ localStorage.setItem("ich", d.name); return true; }
+}
+
+/* ---------- Tabelle ---------- */
+function reihenLesen(text, trenner){
+  const reihen = []; let feld = "", reihe = [], inQ = false;
+  text = (text || "").replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (inQ){
+      if (c === '"'){ if (text[i+1] === '"'){ feld += '"'; i++; } else inQ = false; }
+      else feld += c;
+    } else if (c === '"') inQ = true;
+    else if (c === trenner){ reihe.push(feld); feld = ""; }
+    else if (c === "\n" || c === "\r"){
+      if (c === "\r" && text[i+1] === "\n") i++;
+      reihe.push(feld); feld = ""; reihen.push(reihe); reihe = [];
+    } else feld += c;
+  }
+  if (feld !== "" || reihe.length){ reihe.push(feld); reihen.push(reihe); }
+  return reihen;
+}
+function csvLesen(text){
+  const reihen = reihenLesen(text, ";");
+  if (!reihen.length) return [];
+  const kopf = reihen[0].map(s => s.trim().toLowerCase());
+  const out = [];
+  for (const r of reihen.slice(1)){
+    if (r.every(f => f.trim() === "")) continue;
+    const o = {}; kopf.forEach((k, i) => o[k] = (r[i] || "").trim());
+    const z = {
+      id: o.id || neueId(),
+      datum: datumLesen(o.datum),
+      was: o.was || "",
+      cent: centLesen(o.betrag),
+      zahler: o.bezahlt_von || "",
+      anteil: o.eigener_anteil_prozent === "" || o.eigener_anteil_prozent == null ? 50 : Math.max(0, Math.min(100, Number(String(o.eigener_anteil_prozent).replace(",", ".")) || 0)),
+      art: (o.art || "Kauf").toLowerCase() === "ausgleich" ? "Ausgleich" : "Kauf"
+    };
+    z.vk = z.art === "Kauf" && o.verkauft_am ? {datum: datumLesen(o.verkauft_am), cent: centLesen(o.verkauf_betrag), an: o.verkauf_an || GEMEINSAM} : null;
+    z.kat = o.kategorie || ""; z.gr = o.groesse || ""; z.dg = o.datum_geschaetzt === "1";
+    out.push(z);
+  }
+  return out;
+}
+function csvSchreiben(zeilen){
+  const q = s => /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const l = [KOPF.join(";")];
+  for (const z of zeilen) l.push([z.id, z.datum, q(z.was), centText(z.cent), q(z.zahler), String(z.anteil), z.art,
+    z.vk ? z.vk.datum : "", z.vk ? centText(z.vk.cent) : "", z.vk ? q(z.vk.an) : "", z.kat || "", z.gr || "", z.dg ? "1" : ""].join(";"));
+  return l.join("\n") + "\n";
+}
+function neueId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function centLesen(s){
+  s = String(s || "").replace(/[€\s]/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  const n = Math.round(parseFloat(s) * 100);
+  return isFinite(n) ? n : 0;
+}
+function centText(c){ return (c / 100).toFixed(2).replace(".", ","); }
+function euro(c){ return (Math.abs(c) / 100).toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}) + " €"; }
+function datumLesen(s){
+  s = String(s || "").trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+  m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+  if (m) return (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+  return heute();
+}
+function heute(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+/* was die andere Person dem Zahler aus dieser Zeile schuldet */
+function schuld(z){ if (z.zahler === GEMEINSAM) return 0; return Math.round(z.cent * (100 - z.anteil) / 100); }
+
+/* Erlös aus dem Verkauf: wer das Geld bekommen hat, schuldet der anderen Person deren Anteil am Kauf */
+function verkaufSchuld(z){
+  if (!z.vk || z.vk.an === GEMEINSAM) return 0;
+  const teil = z.zahler === GEMEINSAM ? 50 : z.vk.an === z.zahler ? 100 - z.anteil : z.anteil;
+  return Math.round(z.vk.cent * teil / 100);
+}
+/* was die Zeile für mich bedeutet: plus heißt, ich bekomme Geld */
+function wirkung(z){
+  let w = z.zahler === GEMEINSAM ? 0 : z.zahler === ich ? schuld(z) : -schuld(z);
+  if (z.vk){ const v = verkaufSchuld(z); w += z.vk.an === ich ? -v : v; }
+  return w;
+}
+
+/* ---------- Zustand ---------- */
+let namen = [], ich = "", zeilen = [];
+const farbe = n => n === namen[0] ? "fa" : n === namen[1] ? "fb" : "fg";
+const anderer = n => namen[0] === n ? namen[1] : namen[0];
+
+async function frisch(){ zeilen = csvLesen(await ruf("lesen", {name: DATEI})); }
+async function aendern(fn){
+  for (let versuch = 0; ; versuch++){
+    await frisch();               // direkt vor dem Schreiben neu lesen, damit nichts vom anderen verloren geht
+    fn(zeilen);
+    try{ await ruf("schreiben", {name: DATEI, text: csvSchreiben(zeilen)}); break; }
+    catch(e){ if (!e.konflikt || versuch >= 2) throw e; }
+  }
+  zeigen();
+}
+function melden(e){
+  const f = $("fehler"); f.textContent = String(e && e.message || e); f.classList.add("auf");
+  setTimeout(() => f.classList.remove("auf"), 5000);
+}
+
+/* ---------- Verlauf: wer hat wann was gemacht ---------- */
+const VERLAUF = "verlauf.csv", VKOPF = "zeit;wer;aktion;eintrag;einzelheit";
+const csvFeld = s => /[";\n\r]/.test(s) ? String.fromCharCode(34) + s.replace(/"/g, String.fromCharCode(34, 34)) + String.fromCharCode(34) : s;
+function jetzt(){ const d = new Date(), z = x => String(x).padStart(2, "0");
+  return heute() + " " + z(d.getHours()) + ":" + z(d.getMinutes()); }
+const tagText = d => (+d.slice(8, 10)) + "." + (+d.slice(5, 7)) + "." + d.slice(0, 4);   // überall dasselbe Datumsformat
+const nameVon = z => z.art === "Ausgleich" ? "Ausgleich " + z.zahler + " an " + anderer(z.zahler) : (z.was || "Kauf");
+async function merken(aktion, eintrag, einzelheit){
+  try{
+    const alt = await ruf("lesen", {name: VERLAUF});
+    const zeile = [jetzt(), ich || "", aktion, eintrag || "", einzelheit || ""].map(csvFeld).join(";");
+    await ruf("schreiben", {name: VERLAUF, text: (alt && alt.trim() ? alt.replace(/\s*$/, "\n") : VKOPF + "\n") + zeile + "\n"});
+  }catch(e){ melden("Verlauf nicht gespeichert: " + (e && e.message || e)); }
+}
+function unterschied(a, b){
+  const t = [];
+  if (a.was !== b.was && b.art === "Kauf") t.push("Text: " + a.was + " → " + b.was);
+  if (a.cent !== b.cent) t.push("Betrag: " + euro(a.cent) + " → " + euro(b.cent));
+  if (a.zahler !== b.zahler) t.push((b.art === "Ausgleich" ? "Gibt das Geld: " : "Bezahlt von: ") + a.zahler + " → " + b.zahler);
+  if (a.anteil !== b.anteil && b.art === "Kauf" && b.zahler !== GEMEINSAM && a.zahler !== GEMEINSAM) t.push("Anteil " + b.zahler + ": " + a.anteil + " % → " + b.anteil + " %");
+  if (a.datum !== b.datum) t.push("Datum: " + tagText(a.datum) + " → " + tagText(b.datum));
+  const va = a.vk, vb = b.vk;
+  if (!va && vb) t.push("Verkauft am " + tagText(vb.datum) + " für " + euro(vb.cent) + ", Geld bei " + vb.an);
+  else if (va && !vb) t.push("Verkauf entfernt (war " + euro(va.cent) + ")");
+  else if (va && vb && (va.cent !== vb.cent || va.an !== vb.an || va.datum !== vb.datum))
+    t.push("Verkauf: " + euro(va.cent) + " bei " + va.an + " am " + tagText(va.datum) + " → " + euro(vb.cent) + " bei " + vb.an + " am " + tagText(vb.datum));
+  return t;
+}
+async function verlaufZeigen(){
+  const liste = $("verlaufListe"); liste.innerHTML = "";
+  let reihen = [];
+  try{ reihen = reihenLesen((await ruf("lesen", {name: VERLAUF})) || "", ";").slice(1).filter(r => r.length >= 3 && r[0]); }catch(e){ melden(e); }
+  if (!reihen.length){ const l = document.createElement("div"); l.id = "verlaufLeer"; l.textContent = "Noch nichts passiert"; liste.append(l); }
+  for (const r of reihen.reverse().slice(0, 400)){
+    const k = document.createElement("div"); k.className = "vz";
+    const zeile = (klasse, text) => { if (!text) return; const d = document.createElement("div"); d.className = klasse; d.textContent = text; k.append(d); };
+    const m = r[0].match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);
+    zeile("wann", (m ? tagText(m[1]) + " " + m[2] : r[0]) + (r[1] ? " · " + r[1] : ""));
+    zeile("tat", r[2]);
+    zeile("", r[3]);
+    for (const teil of (r[4] || "").split(" | ")) zeile("mehr", teil);
+    liste.append(k);
+  }
+  $("abmelden").style.display = GH && !window.IN_APP ? "" : "none"; $("abmelden").textContent = "Dieses Handy von GitHub trennen"; $("abmelden").dataset.sicher = "";
+  $("abmelden").onclick = () => { const b = $("abmelden"); if (!b.dataset.sicher){ b.dataset.sicher = "1"; b.textContent = "Wirklich trennen"; return; } abmelden(); };
+  $("schleier2").classList.add("auf"); $("blatt2").scrollTop = 0;
+}
+$("verlaufKnopf").onclick = verlaufZeigen;
+$("zu2").onclick = () => $("schleier2").classList.remove("auf");
+$("schleier2").onclick = e => { if (e.target === $("schleier2")) $("schleier2").classList.remove("auf"); };
+
+/* ---------- Auswertung: Rechenregeln ---------- */
+const KATS = ["Kleidung","Schuhe","Spielzeug und Freizeit","Bücher und Medien","Möbel und Einrichtung","Unterwegs","Pflege und Stillen","Haushalt und Sicherheit","Geschenke und Feste","Kurse und Beratung","Versand und Sonstiges"];
+const STUFEN = ["≤68","74–80","86–92","98","104","110","116","122+"];
+const KIND2_AB = "2025-06-01";
+
+function stufe(n){ return n <= 68 ? "≤68" : n <= 80 ? "74–80" : n <= 92 ? "86–92" : n <= 98 ? "98" : n <= 104 ? "104" : n <= 110 ? "110" : n <= 116 ? "116" : "122+"; }
+function groesseLesen(text){
+  let t = " " + text + " ";
+  const mon = t.match(/\s(\d{1,2})\s?M(?:onate)?\b/);
+  t = t.replace(/\d+(?:[.,]\d+)?\s*(?:cm|mm|ml|€|kg|x\d)/gi, " ").replace(/\d+[.,]\d{1,2}/g, " ");
+  const z = t.match(/\d+/g) || [];   // ohne Rückschau, die kennen ältere iPhones nicht
+  for (const s of z) { const n = Number(s); if (n >= 50 && n <= 140) return stufe(n); }
+  if (mon) { const m = Number(mon[1]); return stufe(m <= 3 ? 62 : m <= 6 ? 68 : m <= 9 ? 74 : m <= 12 ? 80 : m <= 18 ? 86 : m <= 24 ? 92 : 98); }
+  return "";
+}
+const KAT_WORT = [
+  ["Geschenke und Feste", /geschenk|geburtstag|weihnacht|advent|ostern|taufe/],
+  ["Versand und Sonstiges", /versand|porto/],
+  ["Kurse und Beratung", /kurs|beratung|schwimmen|turnen/],
+  ["Schuhe", /schuh|stiefel|sandale|sneaker|booties|crocs|puschen|mokkasin|barfuß/],
+  ["Bücher und Medien", /buch|bücher|tonie|tiptoi|tip toi|hörspiel|cd\b|rebuy/],
+  ["Unterwegs", /kinderwagen|buggy|trage|autositz|fahrrad|laufrad|anhänger|fusssack|fußsack|rucksack|koffer|wickeltasche|trinkflasche|avionaut/],
+  ["Pflege und Stillen", /still|milch|flasche|schnuller|windel|lätzchen|\\blatz\\b|pflege|waschlappen|mulltuch|mulltücher|töpfchen|zahn|bürste|lanolin|badewanne/],
+  ["Haushalt und Sicherheit", /sicherung|schutz|messer|dose|geschirr|besteck|becher|teller|korb|körbe/],
+  ["Möbel und Einrichtung", /bett|matratze|kommode|regal|lampe|stuhl|hocker|tisch|decke|kissen|teppich|baldachin|mobile/],
+  ["Kleidung", /body|hose|leggings|shirt|pullover|jacke|mütze|socken|strumpf|kleid|anzug|overall|schlaf|pyjama|hut|schal|handschuh|cardigan|weste|romper|poncho|kombi|beanie|wolle|merino|gr\.?\s?\d/],
+  ["Spielzeug und Freizeit", /spiel|puzzle|puppe|ball|rassel|lego|duplo|bobbycar|schaukel|rutsche|sand|maileg|grimms|kuschel/],
+];
+function kategorieRaten(text){
+  const t = text.toLowerCase();
+  for (const [k, re] of KAT_WORT) if (re.test(t)) return k;
+  return "Versand und Sonstiges";
+}
+
+/* Posten für die Auswertung aus den Zeilen der Tabelle */
+function postenAus(zeilen){
+  return zeilen.filter(z => z.art !== "Ausgleich" && z.was !== "Rundung aus Splitwise").map(z => {
+    const g = z.cent, zur = z.vk ? Math.min(z.vk.cent, g) : 0;
+    return { z, d: z.datum, t: z.was, c: z.kat || kategorieRaten(z.was), g, k: g - zur, zur, p: z.zahler,
+      f: g === 0 ? "u" : zur >= g ? "d" : zur > 0 ? "r" : "n", rd: z.vk ? z.vk.datum : z.datum, dg: !!z.dg,
+      s: z.gr || "" };
+  });
+}
+function monatPlus(ym, n){ const [j, m] = ym.split("-").map(Number); const x = j * 12 + m - 1 + n; return Math.floor(x / 12) + "-" + String(x % 12 + 1).padStart(2, "0"); }
+function linie(p){ return STUFEN.indexOf(p.s) <= 2 && p.d >= KIND2_AB ? 2 : 1; }
+
+function budgetVorgabe(P){
+  const s = g => P.filter(p => p.c === "Kleidung" && p.s === g && linie(p) === 1).reduce((a, p) => a + p.g, 0);
+  return Math.round((s("98") + s("104")) / 2 / 5000) * 5000;
+}
+/* par: {k1, k2, L, budget (Cent), weiter (0..1)}, heute "JJJJ-MM-TT" */
+function prognose(P, par, heute){
+  const start = monatPlus(heute.slice(0, 7), 1);
+  const monate = []; for (let i = 0; i < 12; i++) monate.push(monatPlus(start, i));
+  const kl = P.filter(p => p.c === "Kleidung");
+  // Saison
+  const jeM = new Array(12).fill(0); let ges = 0;
+  for (const p of kl) if (p.d >= "2023-01-01") { jeM[Number(p.d.slice(5, 7)) - 1] += p.g; ges += p.g; }
+  const gew = jeM.map(v => Math.max(0.4, ges ? v / ges * 12 : 1));
+  const saison = reihe => { const roh = reihe.map((v, i) => v * gew[Number(monate[i].slice(5, 7)) - 1]); const a = reihe.reduce((x, y) => x + y, 0), b = roh.reduce((x, y) => x + y, 0); return roh.map(v => b ? v * a / b : 0); };
+  const kind = (nr, aktuell, L, budget) => {
+    const reihe = new Array(12).fill(0), teile = []; let vorrat = 0; const rest = L / 2, i0 = STUFEN.indexOf(aktuell);
+    for (let k = 0; k <= 3 && i0 + k < STUFEN.length; k++) {
+      const g = STUFEN[i0 + k];
+      const gekauft = kl.filter(p => p.s === g && linie(p) === nr).reduce((a, p) => a + p.g, 0);
+      const offen = Math.max(0, budget - gekauft);
+      if (k > 0) vorrat += gekauft;
+      const von = k === 0 ? 0 : rest + (k - 1) * L - 2, bis = k === 0 ? rest : rest + k * L;
+      let imJahr = 0;
+      for (let m = 0; m < 12; m++) { const teil = Math.max(0, Math.min(bis, m + 1) - Math.max(von, m)) / (bis - von) * offen; reihe[m] += teil; imJahr += teil; }
+      teile.push({ g, gekauft, offen, imJahr, von, bis });
+    }
+    return { reihe: saison(reihe), teile, vorrat };
+  };
+  const k1 = kind(1, par.k1, par.L, par.budget);
+  const k2 = kind(2, par.k2, par.L * 0.75, par.budget * (1 - par.weiter));
+  let sj = 0, nj = 0;
+  for (const j of [0, 1, 2].map(i => String(Number(heute.slice(0, 4)) - i))) { const s = P.filter(p => p.c === "Schuhe" && p.d.slice(0, 4) === j).reduce((a, p) => a + p.g, 0); sj += s; nj++; }
+  const schuhe = saison(new Array(12).fill(sj / nj / 12));
+  const ab = (Number(heute.slice(0, 4)) - 1) + heute.slice(4);
+  const ueb = P.filter(p => p.c !== "Kleidung" && p.c !== "Schuhe" && p.d > ab && p.d <= heute).reduce((a, p) => a + p.g, 0);
+  const uebrige = new Array(12).fill(ueb / 12);
+  const su = r => r.reduce((a, b) => a + b, 0);
+  return { monate, k1, k2, schuhe, uebrige, summen: { k1: su(k1.reihe), k2: su(k2.reihe), schuhe: su(schuhe), uebrige: ueb }, gesamt: su(k1.reihe) + su(k2.reihe) + su(schuhe) + ueb };
+}
+
+/* ---------- Start ---------- */
+function startTeil(id){
+  $("lade").style.display = "none"; $("start").classList.add("auf");
+  for (const x of ["startNamen", "startWer", "startSplit", "startGithub", "startDatei"]) $(x).style.display = x === id ? "" : "none";
+}
+/* erster Start als Web App: Repo und Schlüssel abfragen und prüfen */
+function verbinden(){
+  startTeil("startGithub");
+  $("ghFertig").onclick = async () => {
+    const repo = $("ghRepo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/+$/, ""), token = $("ghToken").value.trim();
+    if (!/^[^\/\s]+\/[^\/\s]+$/.test(repo)){ $("ghMeldung").textContent = "Das Repo bitte als name/repo eintragen."; return; }
+    if (!token){ $("ghMeldung").textContent = "Der Schlüssel fehlt noch."; return; }
+    const zugang = {repo, token}; if (LOKAL && localStorage.getItem("githubProbe")) zugang.api = localStorage.getItem("githubProbe");
+    $("ghFertig").disabled = true; $("ghMeldung").textContent = "Prüfe die Verbindung";
+    try{
+      const r = await ghRuf("", null, zugang);
+      if (!r.ok) throw ghFehler(r.status);
+      const j = await r.json();
+      if (j.permissions && j.permissions.push === false) throw new Error("Der Schlüssel darf in dieses Repo nicht schreiben.");
+      localStorage.setItem("github", JSON.stringify(zugang)); GH = zugang; $("ghToken").value = ""; $("ghMeldung").textContent = "";
+      $("start").classList.remove("auf"); $("lade").style.display = ""; start();
+    }catch(e){ $("ghMeldung").textContent = e && e.status === 401 ? "Der Schlüssel stimmt nicht." : String(e && e.message || e); }
+    $("ghFertig").disabled = false;
+  };
+}
+/* leere Tabelle als Web App: bisherige Dateien vom Handy wählen */
+function dateiAngebot(){
+  startTeil("startDatei"); $("dateiMeldung").textContent = "";
+  $("dateiKnopf").onclick = () => $("dateiWahl").click();
+  $("dateiNein").onclick = () => { ohneSplitwise = true; start(); };
+  $("dateiWahl").onchange = async () => {
+    const gewaehlt = [...$("dateiWahl").files]; $("dateiWahl").value = "";
+    if (!gewaehlt.length) return;
+    try{
+      const d = {};
+      for (const f of gewaehlt){
+        const text = (await f.text()).replace(/^\uFEFF/, "");
+        if (/^\s*id;datum;/i.test(text)) d.tabelle = text;
+        else if (/^\s*zeit;wer;/i.test(text)) d.verlauf = text;
+        else if (/^\s*(Datum|Date),/i.test(text)){ d.splitwise = text; d.splitwiseName = f.name; }
+        else if (/^\s*\[/.test(text)) d.zusatz = text;
+        else if (/\.txt$/i.test(f.name) && text.trim().split(/\r?\n/).filter(Boolean).length === 2) d.namen = text;
+      }
+      if (d.tabelle){
+        const zs = csvLesen(d.tabelle);
+        if (!zs.length) throw new Error("In der gewählten kindersachen.csv stehen keine Einträge.");
+        let n = d.namen ? d.namen.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
+        if (n.length !== 2){ const anz = {}; for (const z of zs) if (z.zahler && z.zahler !== GEMEINSAM) anz[z.zahler] = (anz[z.zahler] || 0) + 1;
+          n = Object.keys(anz).sort((a, b) => anz[b] - anz[a]).slice(0, 2); }
+        if (n.length !== 2) throw new Error("Die zwei Namen ließen sich nicht erkennen. Bitte namen.txt mit auswählen.");
+        $("dateiMeldung").textContent = "Übertrage " + zs.length + " Einträge";
+        await ruf("schreiben", {name: NAMEN, text: n.join("\n") + "\n"});
+        await ruf("schreiben", {name: DATEI, text: csvSchreiben(zs)});
+        if (d.verlauf) await ruf("schreiben", {name: VERLAUF, text: d.verlauf});
+        await merken("Aus Datei übernommen", "", zs.length + " Einträge");
+        ohneSplitwise = true; start(); return;
+      }
+      if (d.splitwise){ if (!splitwiseZeigen({name: d.splitwiseName, text: d.splitwise, zusatz: d.zusatz || null})) throw new Error("Die Splitwise Datei ließ sich nicht lesen."); return; }
+      throw new Error("Keine passende Datei dabei. Gebraucht wird kindersachen.csv oder die Ausfuhr aus Splitwise.");
+    }catch(e){ $("dateiMeldung").textContent = String(e && e.message || e); }
+  };
+}
+async function start(){
+  try{
+    if (!window.IN_APP && !GH && !LOKAL){ verbinden(); return; }
+    const t = await ruf("lesen", {name: NAMEN});
+    namen = (t || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 2);
+    ich = await ruf("ichLesen") || "";
+    if (!ohneSplitwise){
+      const da = csvLesen(await ruf("lesen", {name: DATEI}));
+      if (da.length === 0 && !window.IN_APP && GH){ dateiAngebot(); return; }
+      if (da.length === 0){
+        const sw = await ruf("splitwise");
+        if (sw && sw.text && splitwiseZeigen(sw)) return;
+        ordner = sw;
+      } else if (da.some(z => /^sw\d/.test(z.id)) && !da.some(z => /^sw\d/.test(z.id) && z.vk)){   // übernommen, aber ohne alte Verkäufe
+        const sw = await ruf("splitwise");
+        if (sw && sw.text && sw.zusatz && nachtragZeigen(sw)) return;
+        ordner = sw;
+      }
+    }
+    $("lade").style.display = "none";
+    if (namen.length < 2){ einrichten(true); return; }
+    if (!namen.includes(ich)){ einrichten(false); return; }
+    await frisch();
+    if ((await ruf("lesen", {name: DATEI})) == null) await ruf("schreiben", {name: DATEI, text: csvSchreiben([])});
+    $("start").classList.remove("auf");
+    $("haupt").style.display = ""; $("neuLeiste").style.display = "";
+    zeigen(); ordnerZeigen();
+  }catch(e){
+    $("lade").style.display = ""; $("lade").textContent = "Start klappt nicht: " + String(e && e.message || e);
+    if (GH && (e.status === 401 || e.status === 404)){ const b = document.createElement("button"); b.id = "abmelden"; b.textContent = "Neu verbinden"; b.onclick = abmelden; $("lade").append(b); }
+  }
+}
+function abmelden(){ localStorage.removeItem("github"); GH = null; location.reload(); }
+/* ---------- Übernahme aus Splitwise ---------- */
+let ohneSplitwise = false, ordner = null;
+/* sagt bei leerer oder unvollständiger Tabelle, welche Dateien die App im Ordner sieht */
+function ordnerZeigen(){
+  const el = $("ordnerInfo"), o = ordner;
+  if (!o || !o.dateien || zeilen.some(z => z.vk)){ el.style.display = "none"; return; }
+  el.style.display = "";
+  el.textContent = (o.text ? "" : "Für die Übernahme fehlt die Ausfuhr aus Splitwise (eine .csv Datei) im geteilten Ordner. ") +
+    (o.zusatzName ? (o.text ? "Die Zusatzdatei " + o.zusatzName + " enthält keine alten Verkäufe oder ist nicht lesbar. " : "") : "Die Zusatzdatei baby-ausgaben-daten.json fehlt im Ordner. ") +
+    "Die App sieht dort: " + (o.dateien.length ? o.dateien.join(", ") : "keine Dateien") + ".";
+}
+function splitwisePreis(text){
+  const t = text.replace(/(\d)&\s*$/, "$1€");
+  const c = s => Math.round(parseFloat(s.replace(",", ".")) * 100);
+  const mitEuro = [...t.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*€/g)];
+  if (mitEuro.length) return c(mitEuro[mitEuro.length - 1][1]);
+  const komma = [...t.matchAll(/(\d+[.,]\d{2})(?!\d|\s*cm)/g)];
+  if (komma.length) return c(komma[komma.length - 1][1]);
+  const ende = t.match(/\s(\d{1,4})\s*$/);
+  return ende ? c(ende[1]) : null;
+}
+function splitwiseUmwandeln(text, zusatz){
+  const alle = reihenLesen((text || "").replace(/^\uFEFF/, ""), ",");
+  const kopf = alle[0] || [];
+  if (kopf.length !== 7) throw new Error("Keine Splitwise Datei für zwei Personen");
+  const kurz = n => n.trim().split(/\s+/)[0];
+  const A = kurz(kopf[5]), B = kurz(kopf[6]);
+  if (!A || !B || A === B) throw new Error("Namen in der Splitwise Datei fehlen");
+  const c = s => Math.round(parseFloat(s) * 100);
+  const reihen = alle.slice(1).filter(r => r.length >= 7 && /^\d{4}-\d{2}-\d{2}/.test(r[0]));
+  const bilanz = reihen.filter(r => isNaN(c(r[3]))).pop();
+  const out = []; let nr = 0, ohnePreis = 0, letztes = heute();
+  for (const r of reihen){
+    if (isNaN(c(r[3]))) continue;
+    const k = c(r[3]), a = c(r[5]) || 0, b = c(r[6]) || 0;
+    const z = {id: "sw" + String(++nr).padStart(4, "0"), datum: r[0].slice(0, 10), was: r[1].trim().replace(/\s+/g, " "),
+               cent: k, zahler: GEMEINSAM, anteil: 50, art: "Kauf"};
+    letztes = z.datum;
+    if (/^(zahlung|payment)$/i.test(r[2].trim())){
+      z.art = "Ausgleich"; z.was = "Ausgleich"; z.anteil = 0; z.zahler = a < 0 ? B : A;
+    } else if (k <= 10){                       // Cent Kauf: echter Preis steht im Text
+      const p = splitwisePreis(z.was); z.cent = p == null ? 0 : p; z.merker = true;
+    } else if (a !== 0 || b !== 0){
+      z.zahler = a > 0 ? A : B;
+      const s = Math.abs(a);
+      z.anteil = s === k ? 0 : Math.abs(s - k / 2) <= 1 ? 50 : Math.max(0, Math.min(100, Math.round((k - s) / k * 100)));
+    }
+    out.push(z);
+  }
+  /* Zusatzdatei: Kategorie, Größe und alte Verkäufe (in Splitwise gelöscht oder gekürzt) */
+  let verkauft = 0;
+  const klar = s => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  let J = [];
+  try{ J = zusatz ? JSON.parse(zusatz) : []; }catch(e){ J = []; }
+  const frei = new Map();
+  for (const x of J){ if (!x || !x.d || !x.t) continue; const k = x.d + "|" + klar(x.t).toLowerCase(); if (!frei.has(k)) frei.set(k, []); frei.get(k).push(x); }
+  const ct = v => Math.round((Number(v) || 0) * 100);
+  for (const z of out){
+    if (z.art !== "Kauf") continue;
+    const l = frei.get(z.datum + "|" + z.was.toLowerCase()), x = l && l.length ? l.shift() : null;
+    if (x){
+      z.kat = x.c || ""; z.gr = x.s || ""; z.dg = !!x.dg;
+      if (z.merker) z.cent = ct(x.k);                 // die Zusatzdatei kennt den Preis genauer
+      const weg = ct(x.g) - ct(x.k);
+      if (weg > 0){ z.cent += weg; z.vk = {datum: x.rd || z.datum, cent: weg, an: z.zahler}; verkauft++; }
+    }
+    if (!z.kat) z.kat = kategorieRaten(z.was);
+    if (!x && z.kat === "Kleidung") z.gr = groesseLesen(z.was);
+  }
+  for (const l of frei.values()) for (const x of l){
+    if (x.f !== "d" || ct(x.g) <= 0) continue;
+    out.push({id: "sw" + String(++nr).padStart(4, "0"), datum: x.d, was: klar(x.t), cent: ct(x.g), zahler: GEMEINSAM, anteil: 50, art: "Kauf",
+      vk: {datum: x.rd || x.d, cent: ct(x.g), an: GEMEINSAM}, kat: x.c || kategorieRaten(x.t), gr: x.s || "", dg: !!x.dg});
+    verkauft++;
+  }
+  ohnePreis = out.filter(z => z.merker && z.cent === 0).length;
+  out.sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0);
+  const fuerA = z => { let w = z.zahler === A ? schuld(z) : z.zahler === B ? -schuld(z) : 0;
+    if (z.vk){ const v = verkaufSchuld(z); w += z.vk.an === A ? -v : z.vk.an === B ? v : 0; } return w; };
+  const standA = () => out.reduce((s, z) => s + fuerA(z), 0);
+  const soll = bilanz ? c(bilanz[5]) : reihen.reduce((s, r) => s + (c(r[5]) || 0), 0);
+  const fehlt = soll - standA();
+  if (fehlt !== 0) out.push({id: "sw" + String(++nr).padStart(4, "0"), datum: bilanz ? bilanz[0].slice(0, 10) : letztes,
+    was: "Rundung aus Splitwise", cent: Math.abs(fehlt), zahler: fehlt > 0 ? A : B, anteil: 0, art: "Kauf"});
+  return {namen: [A, B], zeilen: out, ohnePreis, verkauft, soll, bekommt: soll >= 0 ? A : B};
+}
+function splitwiseZeigen(sw){
+  let erg;
+  try{ erg = splitwiseUmwandeln(sw.text, sw.zusatz); }catch(e){ return false; }
+  if (!erg.zeilen.length) return false;
+  $("lade").style.display = "none";
+  $("start").classList.add("auf");
+  $("startNamen").style.display = "none"; $("startWer").style.display = "none"; $("startGithub").style.display = "none"; $("startDatei").style.display = "none"; $("startSplit").style.display = "";
+  $("splitText").textContent = erg.zeilen.length + " Einträge von " + erg.namen.join(" und ") + (erg.verkauft ? ", davon " + erg.verkauft + " alte Verkäufe" : sw.zusatz ? "" : ". Ohne Zusatzdatei, also ohne alte Verkäufe") + ". Stand: " + erg.bekommt + " bekommt " + euro(erg.soll) + ".";
+  $("splitJa").onclick = async () => {
+    $("splitJa").disabled = true;
+    try{
+      await ruf("schreiben", {name: NAMEN, text: erg.namen.join("\n") + "\n"});
+      await ruf("schreiben", {name: DATEI, text: csvSchreiben(erg.zeilen)});
+      await merken("Aus Splitwise übernommen", sw.name || "", erg.zeilen.length + " Einträge");
+      ohneSplitwise = true; start();
+    }catch(e){ melden(e); }
+    $("splitJa").disabled = false;
+  };
+  $("splitNein").onclick = () => { ohneSplitwise = true; start(); };
+  return true;
+}
+/* alte Verkäufe und Kategorien in eine schon übernommene Tabelle eintragen */
+function nachtragen(zs, neu){
+  const r = zs.findIndex(z => z.was === "Rundung aus Splitwise"); if (r >= 0) zs.splice(r, 1);
+  const da = new Map(zs.map(z => [z.id, z]));
+  for (const f of neu){
+    delete f.merker;
+    const z = da.get(f.id);
+    if (!z){ zs.push(f); continue; }
+    if (z.datum !== f.datum){ if (f.vk && f.vk.cent >= f.cent){ f.id = neueId(); zs.push(f); } continue; }
+    z.kat = f.kat || ""; z.gr = f.gr || ""; z.dg = !!f.dg;
+    if (!z.vk && f.vk){ z.cent = f.cent; z.vk = f.vk; }
+  }
+  zs.sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0);
+}
+function nachtragZeigen(sw){
+  let erg;
+  try{ erg = splitwiseUmwandeln(sw.text, sw.zusatz); }catch(e){ return false; }
+  if (!erg.verkauft) return false;
+  $("lade").style.display = "none";
+  $("start").classList.add("auf");
+  $("startNamen").style.display = "none"; $("startWer").style.display = "none"; $("startGithub").style.display = "none"; $("startDatei").style.display = "none"; $("startSplit").style.display = "";
+  $("splitTitel").textContent = "Zusatzdatei gefunden";
+  $("splitText").textContent = erg.verkauft + " alte Verkäufe, Kategorien und Größen in eure Tabelle eintragen. Der Stand bleibt gleich.";
+  $("splitJa").textContent = "Eintragen";
+  $("splitJa").onclick = async () => {
+    $("splitJa").disabled = true;
+    try{
+      await aendern(zs => nachtragen(zs, erg.zeilen));
+      await merken("Zusatzdatei eingetragen", "", erg.verkauft + " alte Verkäufe");
+      ohneSplitwise = true; start();
+    }catch(e){ melden(e); }
+    $("splitJa").disabled = false;
+  };
+  $("splitNein").onclick = () => { ohneSplitwise = true; start(); };
+  return true;
+}
+function einrichten(mitNamen){
+  $("start").classList.add("auf");
+  $("startNamen").style.display = mitNamen ? "" : "none";
+  $("startWer").style.display = mitNamen ? "none" : "";
+  $("startSplit").style.display = "none"; $("startGithub").style.display = "none"; $("startDatei").style.display = "none";
+  if (!mitNamen){
+    $("werChips").innerHTML = "";
+    namen.forEach(n => { const b = document.createElement("button"); b.textContent = n;
+      b.onclick = async () => { try{ await ruf("ichSetzen", {name: n}); start(); }catch(e){ melden(e); } };
+      $("werChips").appendChild(b); });
+  }
+}
+$("namenFertig").onclick = async () => {
+  const a = $("nameA").value.trim(), b = $("nameB").value.trim();
+  if (!a || !b || a === b) return;
+  try{
+    await ruf("schreiben", {name: NAMEN, text: a + "\n" + b + "\n"});
+    await ruf("ichSetzen", {name: a});
+    start();
+  }catch(e){ melden(e); }
+};
+
+/* ---------- Anzeige ---------- */
+const MONATE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function zeigen(){
+  let saldo = 0;
+  for (const z of zeilen) saldo += wirkung(z);
+  const du = anderer(ich);
+  $("standText").textContent = saldo > 0 ? du + " schuldet dir" : saldo < 0 ? "Du schuldest " + du : "Ihr seid quitt";
+  $("standSumme").textContent = euro(saldo);
+  $("stand").className = saldo > 0 ? "plus" : saldo < 0 ? "minus" : "";
+  $("ausgleich").style.display = saldo === 0 ? "none" : "";
+  $("ausgleich").onclick = () => blattAuf(null, {art:"Ausgleich", cent: Math.abs(saldo), zahler: saldo > 0 ? du : ich});
+
+  const frage = $("suche").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const fVon = $("fVon").value, fBis = $("fBis").value, fKat = $("fKat").value;
+  const mitVerkauften = filter.verkaufte || frage.some(w => w.startsWith("verkauf"));
+  let versteckt = 0;
+  const passt = z => {
+    if (fVon && z.datum < fVon || fBis && z.datum > fBis) return false;
+    if (fKat && (z.art !== "Kauf" || (z.kat || kategorieRaten(z.was)) !== fKat)) return false;
+    const t = suchText(z); if (!frage.every(w => t.includes(w))) return false;
+    if (z.vk && !mitVerkauften){ versteckt++; return false; }
+    if (filter.verkaufte === "nur" && !z.vk) return false;
+    return true;
+  };
+  filterChips();
+  $("suche").style.display = zeilen.length ? "" : "none";
+  const sortiert = zeilen.filter(passt).sort((a, b) => a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : a.id < b.id ? 1 : -1);
+  const liste = $("liste"); liste.innerHTML = "";
+  $("leer").style.display = sortiert.length ? "none" : "";
+  $("leer").textContent = zeilen.length ? "Nichts gefunden" : "Noch kein Kauf";
+  $("versteckt").style.display = versteckt ? "" : "none";
+  $("versteckt").innerHTML = "<span>" + (versteckt === 1 ? "1 verkauftes Teil ausgeblendet" : versteckt + " verkaufte Teile ausgeblendet") + "</span><u>Zeigen</u>";
+  let schluessel = "", gruppe = null, kopfSumme = null, summe = 0, verk = 0;
+  for (const z of sortiert){
+    const k = z.datum.slice(0, 7);
+    if (k !== schluessel){
+      schluessel = k; summe = 0; verk = 0;
+      const kopf = document.createElement("div"); kopf.className = "monat";
+      const l = document.createElement("span"); l.textContent = MONATE[+k.slice(5) - 1] + " " + k.slice(0, 4);
+      kopfSumme = document.createElement("span"); kopf.append(l, kopfSumme);
+      gruppe = document.createElement("div"); gruppe.className = "gruppe";
+      liste.append(kopf, gruppe);
+    }
+    if (z.art === "Kauf"){ summe += z.cent; verk += z.vk ? z.vk.cent : 0; kopfSumme.textContent = "Käufe " + euro(summe) + (verk ? " · Verkäufe " + euro(verk) : ""); }
+    const b = document.createElement("button"); b.className = "zeile";
+    const links = document.createElement("div"); links.className = "links";
+    const was = document.createElement("div"); was.className = "was";
+    const klein = document.createElement("div"); klein.className = "klein";
+    const tag = tagText(z.datum);
+    if (z.art === "Ausgleich"){
+      was.textContent = "Ausgleich";
+      klein.textContent = tag + " · " + z.zahler + " an " + anderer(z.zahler);
+    } else {
+      was.textContent = z.was || "Kauf";
+      klein.textContent = tag + " · " + z.zahler + (z.anteil === 50 || z.zahler === GEMEINSAM ? "" : z.anteil === 0 ? " · " + anderer(z.zahler) + " trägt alles" : " · trägt " + z.anteil + " %");
+    }
+    links.append(was, klein);
+    const rechts = document.createElement("div"); rechts.className = "rechts";
+    const betrag = document.createElement("div");
+    if (z.art === "Kauf" && z.cent === 0){ betrag.textContent = "Preis fehlt"; betrag.className = "fehlt"; } else betrag.textContent = euro(z.cent);
+    rechts.append(betrag);
+    if (z.vk){
+      const vk = document.createElement("div"); vk.className = "verkauft";
+      vk.textContent = "Verkauft " + tagText(z.vk.datum) + " für " + euro(z.vk.cent) + (z.vk.an === GEMEINSAM ? "" : " · Geld bei " + z.vk.an);
+      links.append(vk);
+    }
+    const kreis = document.createElement("div");
+    kreis.className = "kreis " + (z.art === "Ausgleich" ? "fx" : farbe(z.zahler));
+    kreis.textContent = z.art === "Ausgleich" ? "⇄" : z.zahler === GEMEINSAM ? "♥" : (z.zahler[0] || "?").toUpperCase();
+    b.append(kreis, links, rechts);
+    b.onclick = () => blattAuf(z);
+    gruppe.append(b);
+  }
+}
+
+function suchText(z){
+  const m = +z.datum.slice(5, 7);
+  return [z.art === "Ausgleich" ? "Ausgleich" : z.was, z.zahler, centText(z.cent), (z.cent / 100).toFixed(2),
+    +z.datum.slice(8) + "." + m + "." + z.datum.slice(0, 4), MONATE[m - 1], z.datum, z.vk ? "verkauft " + centText(z.vk.cent) : ""].join(" ").toLowerCase();
+}
+$("suche").oninput = zeigen;
+/* Filter der Übersicht: verkaufte Teile sind zuerst ausgeblendet */
+const filter = {verkaufte: false, auf: false};
+const VERKAUFT_WAHL = [["Ausblenden", false], ["Zeigen", true], ["Nur diese", "nur"]];
+function filterText(verkaufte, vorgabe, von, bis, kat, mehr){
+  const t = [];
+  if (verkaufte !== vorgabe) t.push(verkaufte === "nur" ? "nur verkaufte" : verkaufte ? "verkaufte gezeigt" : "ohne verkaufte");
+  if (von) t.push("ab " + tagText(von)); if (bis) t.push("bis " + tagText(bis)); if (kat) t.push(kat);
+  return t.concat(mehr || []);
+}
+function filterChips(){
+  const el = $("fVerkauft"); el.innerHTML = "";
+  for (const [text, w] of VERKAUFT_WAHL){ const b = document.createElement("button"); b.textContent = text;
+    b.className = filter.verkaufte === w ? "an" : ""; b.onclick = () => { filter.verkaufte = w; zeigen(); }; el.append(b); }
+  const gesetzt = filterText(filter.verkaufte, false, $("fVon").value, $("fBis").value, $("fKat").value);
+  $("filterKnopf").textContent = "Filter" + (gesetzt.length ? " · " + gesetzt.length : "");
+  $("filterInfo").textContent = gesetzt.join(" · "); $("filterInfo").style.display = gesetzt.length && !filter.auf ? "" : "none";
+  if (!$("fKat").options.length) $("fKat").innerHTML = '<option value="">Alle</option>' + KATS.map(k => "<option>" + k + "</option>").join("");
+  $("filterKnopf").className = filter.auf || gesetzt.length ? "an" : "";
+  $("filterBlock").style.display = filter.auf ? "" : "none";
+}
+$("filterKnopf").onclick = () => { filter.auf = !filter.auf; zeigen(); };
+$("versteckt").onclick = () => { filter.verkaufte = true; zeigen(); };
+for (const id of ["fVon", "fBis", "fKat"]) $(id).onchange = zeigen;
+$("fLeeren").onclick = () => { filter.verkaufte = false; $("fVon").value = ""; $("fBis").value = ""; $("fKat").value = ""; zeigen(); };
+/* Eingabetaste: weiter zum nächsten Feld oder Tastatur zu */
+$("nameA").onkeydown = e => { if (e.key === "Enter") $("nameB").focus(); };
+$("nameB").onkeydown = e => { if (e.key === "Enter") $("namenFertig").click(); };
+for (const id of ["suche", "was"]) $(id).onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); e.target.blur(); } };
+/* das Feld Was wächst mit dem Text, damit man alles sieht */
+function wasHoehe(){ const w = $("was"); w.style.height = "auto"; w.style.height = (w.scrollHeight + 4) + "px"; }
+$("was").addEventListener("input", wasHoehe);
+/* im Betrag nur Ziffern und ein Komma zulassen */
+for (const id of ["betrag", "vkBetrag"]) $(id).addEventListener("input", e => {
+  let v = e.target.value.replace(/\./g, ",").replace(/[^0-9,]/g, "");
+  const i = v.indexOf(","); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/,/g, "").slice(0, 2);
+  if (v !== e.target.value) e.target.value = v;
+});
+
+/* ---------- Eingabe ---------- */
+let form = null;
+function blattAuf(z, vorgabe){
+  form = z ? {id: z.id, art: z.art, zahler: z.zahler, anteil: z.anteil}
+           : Object.assign({id: null, art: "Kauf", zahler: ich, anteil: 50}, vorgabe || {});
+  const ausgleich = form.art === "Ausgleich";
+  $("blattTitel").textContent = ausgleich ? "Ausgleich" : "Kauf";
+  $("betrag").value = z ? centText(z.cent) : vorgabe && vorgabe.cent ? centText(vorgabe.cent) : "";
+  $("was").value = z ? z.was : "";
+  $("datum").value = z ? z.datum : heute();
+  $("wasFeld").style.display = ausgleich ? "none" : ""; $("katFeld").style.display = ausgleich ? "none" : "";
+  $("kat").innerHTML = '<option value="">Selbst erkennen</option>' + KATS.map(k => "<option>" + k + "</option>").join(""); $("kat").value = z && z.kat || "";
+  form.gr = z && z.gr || ""; form.dg = !!(z && z.dg); form.datumAlt = z ? z.datum : ""; form.wasAlt = z ? z.was : "";
+  $("zahlerName").textContent = ausgleich ? "Wer gibt das Geld" : "Bezahlt von";
+  form.eigen = !ausgleich && ![50, 0].includes(form.anteil);
+  $("weg").classList.toggle("auf", !!z); $("weg").textContent = "Löschen"; $("weg").dataset.sicher = "";
+  form.vk = !!(z && z.vk); form.vkAn = z && z.vk ? z.vk.an : ich;
+  $("vkBetrag").value = z && z.vk ? centText(z.vk.cent) : "";
+  $("vkDatum").value = z && z.vk ? z.vk.datum : heute();
+  $("vkBlock").style.display = z && !ausgleich ? "" : "none";
+  chips(); pruefen();
+  $("verwerfen").classList.remove("auf"); form.stand = formStand();
+  $("schleier").classList.add("auf");
+  wasHoehe();
+  if (!z && !ausgleich) setTimeout(() => $("betrag").focus(), 50);
+}
+function blattZu(){ $("schleier").classList.remove("auf"); $("verwerfen").classList.remove("auf"); document.activeElement && document.activeElement.blur(); }
+/* was gerade im Formular steht, um Änderungen zu erkennen */
+function formStand(){ return JSON.stringify([$("betrag").value, $("was").value, $("datum").value, $("kat").value, form.zahler, form.anteil, form.vk, $("vkBetrag").value, form.vkAn, $("vkDatum").value]); }
+function blattZuFragen(){
+  if (form && form.stand !== undefined && formStand() !== form.stand){ $("verwerfen").classList.add("auf"); $("blatt").scrollTop = 0; document.activeElement && document.activeElement.blur(); }
+  else blattZu();
+}
+function chips(){
+  const zahler = $("zahler"); zahler.innerHTML = "";
+  const ausgleich = form.art === "Ausgleich";
+  $("teilBlock").style.display = ausgleich || form.zahler === GEMEINSAM ? "none" : "";
+  (ausgleich ? namen : namen.concat(GEMEINSAM)).forEach(n => { const b = document.createElement("button"); b.textContent = n === ich ? "Ich" : n;
+    b.className = form.zahler === n ? "an " + farbe(n) : ""; b.onclick = () => { form.zahler = n; chips(); }; zahler.append(b); });
+  const du = anderer(form.zahler);
+  const teilen = $("teilen"); teilen.innerHTML = "";
+  const wahl = [["Halb halb", () => { form.anteil = 50; form.eigen = false; }, !form.eigen && form.anteil === 50],
+                [(du === ich ? "Ich" : du) + " alles", () => { form.anteil = 0; form.eigen = false; }, !form.eigen && form.anteil === 0],
+                ["Anders", () => { form.eigen = true; }, form.eigen]];
+  for (const [text, tun, an] of wahl){ const b = document.createElement("button"); b.textContent = text;
+    b.className = an ? "an" : ""; b.onclick = () => { tun(); chips(); }; teilen.append(b); }
+  $("regler").classList.toggle("auf", !!form.eigen);
+  $("anteil").value = form.anteil;
+  $("anteilA").textContent = (form.zahler === ich ? "Ich" : form.zahler) + " " + form.anteil + " %";
+  $("anteilB").textContent = (du === ich ? "Ich" : du) + " " + (100 - form.anteil) + " %";
+  const wahl2 = $("vkWahl"); wahl2.innerHTML = "";
+  for (const [text, an] of [["Nein", false], ["Ja", true]]){ const b = document.createElement("button"); b.textContent = text;
+    b.className = form.vk === an ? "an" : ""; b.onclick = () => { form.vk = an; chips(); if (an && !$("vkBetrag").value) $("vkBetrag").focus(); }; wahl2.append(b); }
+  $("vkFelder").style.display = form.vk ? "" : "none";
+  const vkAn = $("vkAn"); vkAn.innerHTML = "";
+  namen.concat(GEMEINSAM).forEach(n => { const b = document.createElement("button"); b.textContent = n === ich ? "Ich" : n;
+    b.className = form.vkAn === n ? "an " + farbe(n) : ""; b.onclick = () => { form.vkAn = n; chips(); }; vkAn.append(b); });
+  const probe = {zahler: form.zahler, anteil: form.zahler === GEMEINSAM ? 50 : form.anteil, vk: {cent: centLesen($("vkBetrag").value), an: form.vkAn}};
+  const v = form.vk ? verkaufSchuld(probe) : 0;
+  const wer = anderer(form.vkAn);
+  pruefen();
+  $("vkText").textContent = v > 0 ? (wer === ich ? "Ich bekomme" : wer + " bekommt") + " davon " + euro(v) : "";
+}
+/* im Formular zeigen, was dieser Kauf für den Stand bedeutet */
+function schuldZeigen(){
+  const el = $("schuldText"); el.textContent = ""; el.className = "";
+  if (!form || form.art !== "Kauf") return;
+  const z = {art: "Kauf", cent: centLesen($("betrag").value), zahler: form.zahler, anteil: form.zahler === GEMEINSAM ? 50 : form.anteil,
+    vk: form.vk ? {cent: centLesen($("vkBetrag").value), an: form.vkAn} : null};
+  const s = wirkung(z); if (!s) return;
+  el.textContent = (s > 0 ? anderer(ich) + " schuldet dir " + euro(s) : "Du schuldest " + anderer(ich) + " " + euro(s)) + (z.vk ? ", Verkauf eingerechnet" : "");
+  el.className = s > 0 ? "plus" : "minus";
+}
+function pruefen(){
+  schuldZeigen();
+  const ohneBetrag = !(centLesen($("betrag").value) > 0 || (form && form.id && form.art === "Kauf"));
+  const ohnePreis = !!(form && form.vk && $("vkBetrag").value.trim() === "");   // eine getippte 0 ist erlaubt (verschenkt)
+  $("sichern").disabled = ohneBetrag || ohnePreis; $("sichernGrund").textContent = ohneBetrag ? "Betrag fehlt noch" : ohnePreis ? "Verkaufspreis fehlt noch. Für verschenkt eine 0 eintragen." : "";
+}
+$("anteil").oninput = e => { form.anteil = +e.target.value; chips(); };
+$("betrag").oninput = pruefen;
+$("vkBetrag").oninput = () => chips();
+$("zu").onclick = blattZuFragen;
+$("schleier").onclick = e => { if (e.target === $("schleier")) blattZuFragen(); };
+$("verwerfenNein").onclick = () => $("verwerfen").classList.remove("auf");
+$("verwerfenJa").onclick = blattZu;
+$("neu").onclick = () => blattAuf(null);
+$("sichern").onclick = async () => {
+  const neu = {
+    id: form.id || neueId(), datum: $("datum").value || heute(),
+    was: form.art === "Ausgleich" ? "Ausgleich" : $("was").value.replace(/\s+/g, " ").trim(),
+    cent: centLesen($("betrag").value), zahler: form.zahler,
+    anteil: form.art === "Ausgleich" ? 0 : form.zahler === GEMEINSAM ? 50 : form.anteil, art: form.art,
+    vk: form.art === "Kauf" && form.vk ? {datum: $("vkDatum").value || heute(), cent: centLesen($("vkBetrag").value), an: form.vkAn} : null
+  };
+  if (neu.art === "Kauf"){
+    neu.kat = $("kat").value || kategorieRaten(neu.was);
+    neu.gr = neu.kat !== "Kleidung" ? "" : neu.was === form.wasAlt && form.gr ? form.gr : groesseLesen(neu.was);
+    neu.dg = form.dg && neu.datum === form.datumAlt;
+  }
+  $("sichern").disabled = true;
+  try{
+    let alt = null;
+    await aendern(zs => { const i = zs.findIndex(z => z.id === neu.id); if (i >= 0){ alt = zs[i]; zs[i] = neu; } else zs.push(neu); });
+    blattZu();
+    if (neu.vk && !(alt && alt.vk) && !filter.verkaufte) leiste("Als verkauft gespeichert. Verkaufte Teile sind ausgeblendet.", "Zeigen", () => { filter.verkaufte = true; zeigen(); });
+    if (!alt) await merken(neu.art + " eingetragen", nameVon(neu), euro(neu.cent) + " | " + tagText(neu.datum) + (neu.art === "Kauf" ? " | Bezahlt von " + neu.zahler + (neu.zahler === GEMEINSAM || neu.anteil === 50 ? "" : ", trägt " + neu.anteil + " %") : ""));
+    else { const d = unterschied(alt, neu);
+      if (d.length) await merken(d.length === 1 && !alt.vk && neu.vk ? "Verkauf eingetragen" : d.length === 1 && alt.vk && !neu.vk ? "Verkauf entfernt" : neu.art + " geändert", nameVon(neu), d.join(" | ")); }
+  }catch(e){ melden(e); }
+  $("sichern").disabled = false;
+};
+$("weg").onclick = async () => {
+  const w = $("weg");
+  if (!w.dataset.sicher){ w.dataset.sicher = "1"; w.textContent = "Wirklich löschen"; return; }
+  try{
+    let weg = null;
+    await aendern(zs => { const i = zs.findIndex(z => z.id === form.id); if (i >= 0) weg = zs.splice(i, 1)[0]; });
+    blattZu();
+    if (weg){ zurueckZeigen(weg); await merken(weg.art + " gelöscht", nameVon(weg), euro(weg.cent) + " | " + tagText(weg.datum) + (weg.vk ? " | war verkauft für " + euro(weg.vk.cent) : "")); }
+  }catch(e){ melden(e); }
+};
+/* ---------- Auswertung: Anzeige ---------- */
+const KFARBE = ["#9b8ce0","#e0a36a","#6fbf9f","#7fa8dc","#d9c267","#d98aa6","#74c5cf","#a9b56a","#c48fd6","#8f9bb0","#b8a08c"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rund = c => Math.round(c / 100).toLocaleString("de-DE") + " €";
+const aw = {modus: "brutto", jahr: "", kat: "", verkaufte: true, takt: "monat", wahl: "", mehr: 100, par: {k1: "104", k2: "74–80", L: 8, budget: 0, weiter: 0.3}};
+let awP = [];
+function awWert(p){ return aw.modus === "brutto" ? p.g : p.k; }
+function awChips(id, liste, wert, setzen){
+  const el = $(id); el.innerHTML = "";
+  for (const [text, w] of liste){ const b = document.createElement("button"); b.textContent = text; b.className = w === wert ? "an" : "";
+    b.onclick = () => { setzen(w); awZeigen(); }; el.append(b); }
+}
+function awGefiltert(ohneKat){
+  const w = $("awText").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const von = $("awVon").value, bis = $("awBis").value, st = $("awStatus").value, wer = $("awWer").value, gr = $("awGr").value;
+  const min = $("awMin").value === "" ? null : centLesen($("awMin").value), max = $("awMax").value === "" ? null : centLesen($("awMax").value);
+  return awP.filter(p => {
+    if (aw.jahr && p.d.slice(0, 4) !== aw.jahr) return false;
+    if (von && p.d < von || bis && p.d > bis) return false;
+    const v = awWert(p);
+    if (min != null && v < min || max != null && v > max) return false;
+    if (st && p.f !== st) return false;
+    if (aw.verkaufte === false && p.z.vk || aw.verkaufte === "nur" && !p.z.vk) return false;
+    if (wer && p.p !== wer || gr && p.s !== gr) return false;
+    if (!ohneKat && aw.kat && p.c !== aw.kat) return false;
+    if (w.length){ const t = (p.t + " " + p.c + " " + p.p).toLowerCase(); if (!w.every(x => t.includes(x))) return false; }
+    return true;
+  });
+}
+function awAuf(){
+  awP = postenAus(zeilen);
+  if (!aw.par.budget) aw.par.budget = budgetVorgabe(awP) || 60000;
+  const wahl = (id, liste, wert) => { $(id).innerHTML = liste.map(([t, w]) => '<option value="' + esc(w) + '">' + esc(t) + "</option>").join(""); $(id).value = wert; };
+  wahl("awWer", [["Alle", ""]].concat(namen.concat(GEMEINSAM).map(n => [n, n])), $("awWer").value);
+  wahl("awGr", [["Alle", ""]].concat(STUFEN.map(s => [s, s])), $("awGr").value);
+  const vor = budgetVorgabe(awP), bl = [...new Set([vor, 40000, 60000, 80000].filter(Boolean))].sort((a, b) => a - b);
+  $("awProgP").innerHTML = [["Größe Kind 1", "pK1"], ["Größe Kind 2", "pK2"], ["Monate je Größe", "pL"], ["Budget je Größe", "pB"], ["Weitergabe an Kind 2", "pW"]]
+    .map(([t, id]) => '<label class="feld"><span>' + t + '</span><select class="eingabe" id="' + id + '"></select></label>').join("");
+  wahl("pK1", STUFEN.map(s => [s, s]), aw.par.k1); wahl("pK2", STUFEN.map(s => [s, s]), aw.par.k2);
+  wahl("pL", [6, 8, 10, 12].map(n => [n + " Monate", n]), aw.par.L);
+  wahl("pB", bl.map(b => [rund(b), b]), aw.par.budget);
+  wahl("pW", [0, 0.3, 0.5].map(n => [Math.round(n * 100) + " %", n]), aw.par.weiter);
+  $("pK1").onchange = e => { aw.par.k1 = e.target.value; awZeigen(); }; $("pK2").onchange = e => { aw.par.k2 = e.target.value; awZeigen(); };
+  $("pL").onchange = e => { aw.par.L = +e.target.value; awZeigen(); }; $("pB").onchange = e => { aw.par.budget = +e.target.value; awZeigen(); };
+  $("pW").onchange = e => { aw.par.weiter = +e.target.value; awZeigen(); };
+  $("auswertung").classList.add("auf"); $("auswertung").scrollTop = 0;
+  awZeigen();
+}
+function awZeigen(){
+  awP = postenAus(zeilen);
+  const F = awGefiltert(false), su = (l, f) => l.reduce((a, p) => a + f(p), 0);
+  awChips("awModus", [["Brutto", "brutto"], ["Netto", "netto"]], aw.modus, w => aw.modus = w);
+  const jahre = [...new Set(awP.map(p => p.d.slice(0, 4)))].sort();
+  awChips("awJahr", [["Alle", ""]].concat(jahre.map(j => [j, j])), aw.jahr, w => aw.jahr = w);
+  awChips("awVerkauft", VERKAUFT_WAHL, aw.verkaufte, w => aw.verkaufte = w);
+  if (!$("awKatWahl").options.length) $("awKatWahl").innerHTML = '<option value="">Alle</option>' + KATS.map(k => "<option>" + k + "</option>").join("");
+  $("awKatWahl").value = aw.kat;
+  const wahlText = id => { const s = $(id); return s.value ? s.options[s.selectedIndex].text : ""; };
+  const gesetzt = filterText(aw.verkaufte, true, $("awVon").value, $("awBis").value, aw.kat, [aw.jahr, $("awText").value.trim() ? "„" + $("awText").value.trim() + "“" : "",
+    $("awMin").value ? "ab " + $("awMin").value + " €" : "", $("awMax").value ? "bis " + $("awMax").value + " €" : "", wahlText("awStatus"), wahlText("awWer"), $("awGr").value ? "Gr. " + $("awGr").value : ""].filter(Boolean));
+  $("awFilterKnopf").textContent = "Filter" + (gesetzt.length ? " · " + gesetzt.length : "");
+  $("awFilterInfo").textContent = gesetzt.join(" · "); $("awFilterInfo").style.display = gesetzt.length && !aw.filterAuf ? "" : "none";
+  $("awFilterKnopf").className = aw.filterAuf || gesetzt.length ? "an" : "";
+  $("awFilterBlock").style.display = aw.filterAuf ? "" : "none";
+  // Kennzahlen
+  const g = su(F, p => p.g), k = su(F, p => p.k), zur = g - k;
+  let mon = 1;
+  if (F.length){ const ds = F.map(p => p.d).sort(), a = ds[0], b = ds[ds.length - 1]; mon = (b.slice(0, 4) - a.slice(0, 4)) * 12 + (b.slice(5, 7) - a.slice(5, 7)) + 1; }
+  const brutto = aw.modus === "brutto", haupt = brutto ? g : k;
+  const reihe = (t, v) => '<div class="progZ"><span>' + t + "</span><b>" + v + "</b></div>";
+  $("awListeTitel").textContent = "Einzelposten" + (aw.kat ? ", nur " + aw.kat : "");
+  $("awKpi").innerHTML = (aw.kat ? '<button class="nurKat" id="awKatWeg"><span>Nur ' + esc(aw.kat) + '</span><b aria-hidden="true">✕</b></button>' : "") +
+    '<div class="awKarte"><div class="kzName">' + (brutto ? "Kosten brutto" : "Kosten netto") + (aw.kat ? ", nur " + esc(aw.kat) : "") + '</div><div class="kzZahl">' + euro(haupt) + "</div>" +
+    '<div class="balken"><i style="width:' + (g ? k / g * 100 : 0) + '%;background:var(--haupt)"></i><i style="width:' + (g ? zur / g * 100 : 0) + '%;background:var(--plus)"></i></div>' +
+    '<div class="legende"><span><i style="background:var(--haupt)"></i>Netto ' + (g ? Math.round(k / g * 100) : 0) + ' %</span><span><i style="background:var(--plus)"></i>Durch Verkauf zurück ' + (g ? Math.round(zur / g * 100) : 0) + " %</span></div>" +
+    '<div class="kzReihen">' + reihe(brutto ? "Netto" : "Brutto", euro(brutto ? k : g)) + reihe("Durch Verkauf zurück", euro(zur)) + reihe("Im Schnitt je Monat", euro(Math.round(haupt / mon))) + reihe("Posten", F.length) + "</div>" +
+    (awP.length && !awP.some(p => p.zur > 0) ? "<div class=\"legende\">Noch kein Verkauf eingetragen. Alte Verkäufe aus Splitwise kommen aus der Datei baby-ausgaben-daten.json: in den geteilten Ordner legen und die App neu starten.</div>" : "") + "</div>";
+  if ($("awKatWeg")) $("awKatWeg").onclick = () => { aw.kat = ""; awZeigen(); };
+  // Kategorien
+  const FK = awGefiltert(true), ges = su(FK, awWert);
+  const kats = KATS.map((c, i) => { const l = FK.filter(p => p.c === c); return {c, i, v: su(l, awWert), zur: su(l, p => p.zur)}; }).filter(x => x.v > 0 || x.c === aw.kat).sort((a, b) => b.v - a.v);
+  const kmax = Math.max(1, ...kats.map(x => x.v));
+  $("awKat").innerHTML = kats.map(x => '<button class="katZ' + (aw.kat === x.c ? " an" : "") + '" data-k="' + esc(x.c) + '"><div class="kopf"><b>' + esc(x.c) + "</b><span>" + euro(x.v) + " · " + (ges ? Math.round(x.v / ges * 100) : 0) + ' % ›</span></div>' +
+    '<div class="balken"><i style="width:' + ((aw.modus === "brutto" ? x.v - x.zur : x.v) / kmax * 100) + "%;background:" + KFARBE[x.i] + '"></i>' + (aw.modus === "brutto" ? '<i style="width:' + (x.zur / kmax * 100) + '%;background:var(--plus)"></i>' : "") + "</div></button>").join("") || '<div class="legende">Nichts gefunden</div>';
+  $("awKat").querySelectorAll("button").forEach(b => b.onclick = () => { aw.kat = aw.kat === b.dataset.k ? "" : b.dataset.k; awZeigen(); });
+  awVerlauf(F); awGroessen(); awPrognose(); awListe(F);
+}
+function awVerlauf(F){
+  awChips("awTakt", [["Monat", "monat"], ["Quartal", "quartal"], ["Jahr", "jahr"]], aw.takt, w => { aw.takt = w; aw.wahl = ""; });
+  const key = ym => aw.takt === "monat" ? ym : aw.takt === "jahr" ? ym.slice(0, 4) : ym.slice(0, 4) + " Q" + Math.ceil(ym.slice(5, 7) / 3);
+  if (!F.length){ $("awVerlauf").innerHTML = '<div class="legende">Nichts gefunden</div>'; $("awDetail").innerHTML = ""; $("awSpitze").textContent = ""; return; }
+  const alle = F.map(p => p.d.slice(0, 7)).concat(F.filter(p => p.zur > 0).map(p => p.rd.slice(0, 7))).sort();
+  const T = new Map();
+  for (let m = alle[0]; m <= alle[alle.length - 1]; m = monatPlus(m, 1)) if (!T.has(key(m))) T.set(key(m), {k: key(m), kat: {}, auf: 0, ab: 0});
+  for (const p of F){ const t = T.get(key(p.d.slice(0, 7))); t.kat[p.c] = (t.kat[p.c] || 0) + p.g; t.auf += p.g;
+    if (p.zur > 0) T.get(key(p.rd.slice(0, 7))).ab += p.zur; }
+  const L = [...T.values()], maxAuf = Math.max(1, ...L.map(t => t.auf)), maxAb = Math.max(0, ...L.map(t => t.ab));
+  const H = 130, hAb = Math.ceil(maxAb / maxAuf * H), b = aw.takt === "monat" ? 15 : aw.takt === "quartal" ? 30 : 46;
+  const jahrDazu = (t, erster) => erster || t === L[0] ? "<br>" + t.k.slice(0, 4) : "<br>&nbsp;";
+  const name = t => aw.takt === "monat" ? "JFMAMJJASOND"[+t.k.slice(5) - 1] + jahrDazu(t, t.k.slice(5) === "01") : aw.takt === "quartal" ? "Q" + t.k.slice(6) + jahrDazu(t, t.k.slice(6) === "1") : t.k;
+  const spitze = L.reduce((a, t) => t.auf > a.auf ? t : a, L[0]);
+  $("awSpitze").textContent = (aw.takt === "monat" ? "Höchster Monat " : aw.takt === "quartal" ? "Höchstes Quartal " : "Höchstes Jahr ") + rund(spitze.auf) + ". Balkenhöhe zeigt die Käufe.";
+  $("awVerlauf").innerHTML = '<div class="awChart">' + L.map(t => '<div class="awSp' + (aw.wahl === t.k ? " an" : "") + '" data-k="' + t.k + '" style="width:' + b + 'px"><div class="oben" style="height:' + H + 'px;width:100%">' +
+    KATS.map((c, i) => t.kat[c] ? '<i style="height:' + (t.kat[c] / maxAuf * H) + "px;background:" + KFARBE[i] + '"></i>' : "").join("") + '</div><div class="unten" style="height:' + hAb + 'px;width:100%"><i style="height:' + (t.ab / maxAuf * H) + 'px"></i></div><span>' + name(t) + "</span></div>").join("") + "</div>";
+  $("awFarben").innerHTML = KATS.map((c, i) => L.some(t => t.kat[c]) ? '<span><i style="background:' + KFARBE[i] + '"></i>' + c + "</span>" : "").join("") + '<span><i style="background:var(--plus)"></i>Verkäufe</span>';
+  $("awVerlauf").querySelectorAll(".awSp").forEach(el => el.onclick = () => { aw.wahl = aw.wahl === el.dataset.k ? "" : el.dataset.k; awVerlauf(F); });
+  const t = T.get(aw.wahl);
+  const titel = k => aw.takt === "monat" ? new Date(k + "-15").toLocaleDateString("de-DE", {month: "long", year: "numeric"}) : k;
+  $("awDetail").innerHTML = t ? '<div class="zl"><b>' + titel(t.k) + "</b><b>" + euro(t.auf) + "</b></div>" + KATS.map((c, i) => t.kat[c] ? '<div class="zl"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:' + KFARBE[i] + '"></i>' + c + "</span><span>" + euro(t.kat[c]) + "</span></div>" : "").join("") +
+    (t.ab ? '<div class="zl plus"><span>Durch Verkauf zurück</span><span>' + euro(t.ab) + "</span></div>" : "")
+    : '<div class="legende">Balken antippen zeigt die Zahlen. Grün nach unten ist Geld aus Verkäufen.</div>';
+  if (!aw.rollt){ aw.rollt = true; $("awVerlauf").scrollLeft = 99999; }
+}
+function awGroessen(){
+  const jetzt = heute().slice(0, 7), ende = (Number(jetzt.slice(0, 4)) + 1) + "-12";
+  const kl = awP.filter(p => p.c === "Kleidung" && p.s && !p.dg);
+  if (!kl.length){ $("awGroessen").innerHTML = '<div class="legende">Noch keine Kleidung mit Größe</div>'; return; }
+  const M = []; for (let m = kl.map(p => p.d.slice(0, 7)).sort()[0]; m <= ende; m = monatPlus(m, 1)) M.push(m);
+  const W = {}; let max = 1;
+  for (const p of kl){ const k = p.s + "|" + p.d.slice(0, 7); W[k] = (W[k] || 0) + p.g; if (W[k] > max) max = W[k]; }
+  let h = '<div class="heat" style="grid-template-columns:auto repeat(' + M.length + ',9px)"><div class="st"></div>' + M.map(m => '<div class="jahr">' + (m.slice(5) === "01" || m === M[0] ? m.slice(2, 4) : "") + "</div>").join("");
+  for (const s of STUFEN) h += '<div class="st">' + s + "</div>" + M.map(m => { const v = W[s + "|" + m] || 0;
+    return '<div class="z' + (m > jetzt ? " zukunft" : "") + (m === jetzt ? " heute" : "") + '"' + (v ? ' style="background:rgba(124,104,220,' + (0.18 + 0.82 * Math.sqrt(v / max)).toFixed(2) + ')"' : "") + "></div>"; }).join("");
+  $("awGroessen").innerHTML = h + "</div>";
+  if (!aw.rollt2){ aw.rollt2 = true; $("awGroessen").scrollLeft = 99999; }
+}
+function awPrognose(){
+  const r = prognose(awP, aw.par, heute()), F = ["var(--paT)", "var(--plus)", "var(--minus)", "var(--pxT)"];
+  const R = [["Kleidung Kind 1", r.k1.reihe, r.summen.k1], ["Kleidung Kind 2", r.k2.reihe, r.summen.k2], ["Schuhe", r.schuhe, r.summen.schuhe], ["Übrige", r.uebrige, r.summen.uebrige]];
+  $("awProgTitel").textContent = "Vorschau " + new Date(r.monate[0] + "-15").toLocaleDateString("de-DE", {month: "short", year: "numeric"}) + " bis " + new Date(r.monate[11] + "-15").toLocaleDateString("de-DE", {month: "short", year: "numeric"});
+  const max = Math.max(1, ...r.monate.map((m, i) => R.reduce((a, x) => a + x[1][i], 0))), H = 120;
+  $("awProg").innerHTML = '<div class="awChart" style="gap:4px">' + r.monate.map((m, i) => '<div class="awSp" style="flex:1;cursor:default"><div class="oben" style="height:' + H + 'px;width:100%">' + R.map((x, j) => '<i style="height:' + (x[1][i] / max * H) + "px;background:" + F[j] + '"></i>').join("") +
+    "</div><span>" + new Date(m + "-15").toLocaleDateString("de-DE", {month: "narrow"}) + "</span></div>").join("") + '</div><div style="margin-top:10px">' +
+    R.map((x, j) => '<div class="progZ"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:' + F[j] + '"></i>' + x[0] + "</span><b>" + rund(x[2]) + "</b></div>").join("") +
+    '<div class="progZ" style="border-top:1px solid var(--linie);margin-top:4px;padding-top:8px"><b>Zusammen</b><b>' + rund(r.gesamt) + "</b></div>" +
+    '<div class="legende">Für die nächsten Größen schon gekauft: Kind 1 ' + rund(r.k1.vorrat) + ", Kind 2 " + rund(r.k2.vorrat) + "</div></div>";
+}
+function awListe(F){
+  const s = $("awSort").value, L = F.slice();
+  L.sort(s === "betrag" ? (a, b) => awWert(b) - awWert(a) : s === "kat" ? (a, b) => a.c.localeCompare(b.c, "de") || (a.d < b.d ? 1 : -1) : s === "name" ? (a, b) => a.t.localeCompare(b.t, "de") : (a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+  const stat = {n: "", r: "teilweise verkauft", d: "ganz verkauft", u: ""};
+  $("awListe").innerHTML = (L.slice(0, aw.mehr).map((p, i) => '<button class="pz" data-i="' + i + '"><div class="t"><span>' + esc(p.t) + '</span><b aria-hidden="true">›</b></div><div class="m">' +
+    [new Date(p.d + "T12:00").toLocaleDateString("de-DE") + (p.dg ? " (geschätzt)" : ""), p.c, p.p, p.s ? "Gr. " + p.s : "", stat[p.f]].filter(Boolean).map(esc).join(" · ") + '</div><div class="w">' +
+    (p.f === "u" ? "Preis fehlt" : p.zur > 0 ? "Kauf " + euro(p.g) + " · verkauft für " + euro(p.zur) + " · netto " + euro(p.k) : euro(p.g)) + "</div></button>").join("") || '<div class="legende">Nichts gefunden</div>') +
+    (L.length > aw.mehr ? '<button id="awMehr">Mehr zeigen (' + (L.length - aw.mehr) + ")</button>" : "");
+  $("awListe").querySelectorAll(".pz").forEach(b => b.onclick = () => blattAuf(L[+b.dataset.i].z));
+  if ($("awMehr")) $("awMehr").onclick = () => { aw.mehr += 200; awListe(F); };
+}
+$("awKnopf").onclick = awAuf;
+$("awFilterKnopf").onclick = () => { aw.filterAuf = !aw.filterAuf; awZeigen(); };
+$("awZu").onclick = () => $("auswertung").classList.remove("auf");
+for (const id of ["awText", "awVon", "awBis", "awMin", "awMax", "awStatus", "awWer", "awGr", "awSort"]) $(id).addEventListener(/Text|Min|Max/.test(id) ? "input" : "change", () => { aw.mehr = 100; awZeigen(); });
+$("awLeeren").onclick = () => { for (const id of ["awText", "awVon", "awBis", "awMin", "awMax", "awStatus", "awWer", "awGr"]) $(id).value = ""; aw.jahr = ""; aw.kat = ""; aw.verkaufte = true; awZeigen(); };
+$("awKatWahl").onchange = e => { aw.kat = e.target.value; aw.mehr = 100; awZeigen(); };
+{ const alt = zeigen; zeigen = function(){ alt(); if ($("auswertung").classList.contains("auf")) awZeigen(); }; }
+/* nach dem Löschen kurz anbieten, den Eintrag zurückzuholen */
+let leisteTun = null, zurueckUhr = 0;
+function leiste(text, knopf, tun){
+  leisteTun = tun; $("zurueckText").textContent = text; $("zurueckKnopf").textContent = knopf;
+  $("zurueckholen").classList.add("auf"); clearTimeout(zurueckUhr);
+  zurueckUhr = setTimeout(() => { $("zurueckholen").classList.remove("auf"); leisteTun = null; }, 8000);
+}
+$("zurueckKnopf").onclick = () => { const tun = leisteTun; leisteTun = null; clearTimeout(zurueckUhr); $("zurueckholen").classList.remove("auf"); if (tun) tun(); };
+function zurueckZeigen(z){ leiste(z.art + " gelöscht", "Rückgängig", () => zurueckholen(z)); }
+async function zurueckholen(z){
+  try{
+    await aendern(zs => { if (!zs.some(x => x.id === z.id)) zs.push(z); });
+    await merken("Löschen rückgängig", nameVon(z), euro(z.cent) + " | " + tagText(z.datum));
+  }catch(e){ melden(e); }
+};
+document.addEventListener("visibilitychange", async () => {
+  if (!document.hidden && ich && !$("schleier").classList.contains("auf")){ try{ await frisch(); zeigen(); }catch(e){} }
+});
+start();
+</script>
+</body>
+</html>
