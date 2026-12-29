@@ -53,6 +53,7 @@ input{font:inherit; color:inherit}
   border-top:1px solid var(--linie)}
 .zeile:first-child{border-top:0}
 .zeile:active{background:var(--chip)}
+.kreis.kat{background:var(--chip); font-size:20px; font-weight:400}
 .kreis{flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
   font-weight:700; font-size:16px}
 .fa{background:var(--pa); color:var(--paT)} .fb{background:var(--pb); color:var(--pbT)}
@@ -615,6 +616,7 @@ $("zu2").onclick = () => $("schleier2").classList.remove("auf");
 $("schleier2").onclick = e => { if (e.target === $("schleier2")) $("schleier2").classList.remove("auf"); };
 
 /* ---------- Auswertung: Rechenregeln ---------- */
+const KSYMBOL = ["👕","👟","🧸","📚","🛏️","🚗","🍼","🏠","🎁","🎓","📦"];   // gleiche Reihenfolge wie KATS
 const KATS = ["Kleidung","Schuhe","Spielzeug und Freizeit","Bücher und Medien","Möbel und Einrichtung","Unterwegs","Pflege und Stillen","Haushalt und Sicherheit","Geschenke und Feste","Kurse und Beratung","Versand und Sonstiges"];
 const STUFEN = ["≤68","74–80","86–92","98","104","110","116","122+"];
 const KIND2_AB = "2025-06-01";
@@ -1027,8 +1029,10 @@ function zeigen(){
       links.append(vk);
     }
     const kreis = document.createElement("div");
-    kreis.className = "kreis " + (z.art === "Ausgleich" ? "fx" : farbe(z.zahler));
-    kreis.textContent = z.art === "Ausgleich" ? "⇄" : z.zahler === GEMEINSAM ? "♥" : (z.zahler[0] || "?").toUpperCase();
+    const kat = z.art === "Ausgleich" ? "" : z.kat || kategorieRaten(z.was);
+    kreis.className = "kreis " + (z.art === "Ausgleich" ? "fx" : "kat");
+    kreis.textContent = z.art === "Ausgleich" ? "⇄" : KSYMBOL[KATS.indexOf(kat)] || "📦";
+    if (kat){ kreis.setAttribute("role", "img"); kreis.setAttribute("aria-label", kat); }
     b.append(kreis, links, rechts);
     b.onclick = () => blattAuf(z);
     gruppe.append(b);
