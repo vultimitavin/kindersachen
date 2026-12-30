@@ -78,7 +78,10 @@ input{font:inherit; color:inherit}
 #ordnerInfo{text-align:center; color:var(--leise); font-size:14px; margin:18px 8px 0; overflow-wrap:anywhere}
 #leer{text-align:center; color:var(--leise); margin-top:48px}
 
-#neuLeiste{position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--linie); padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+/* Leiste unter der Liste: Inhalt scheint weich durch, oben läuft sie ohne Kante aus */
+#neuLeiste{position:fixed; left:0; right:0; bottom:0; padding:22px 16px calc(10px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb, var(--bg) 62%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22px); mask-image:linear-gradient(to bottom, transparent, #000 22px)}
 #neu{display:block; width:100%; max-width:528px; margin:0 auto; background:var(--haupt); color:var(--hauptText); font-weight:700; font-size:17px; padding:14px 36px; border-radius:18px}
 .gross:active{transform:scale(.98)}
 
